@@ -22,6 +22,7 @@ export async function PUT(req: Request) {
   const data = {
     ppkNama: String(s.ppkNama ?? ''), ppkNip: String(s.ppkNip ?? ''),
     bendaharaNama: String(s.bendaharaNama ?? ''), bendaharaNip: String(s.bendaharaNip ?? ''),
+    kegiatan: String(s.kegiatan ?? ''), akun: String(s.akun ?? ''),
   };
   await ensureTables(sql);
   await sql`INSERT INTO spj_settings (id, data) VALUES (1, ${JSON.stringify(data)}::jsonb)

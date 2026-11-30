@@ -40,8 +40,40 @@ x = ''.join(out)
 lit = {
   'FILIPUS NERI BURI SILI': '{{PPK_Nama}}', '198205262006041001': '{{PPK_NIP}}',
   'TAUFIQ HIDAYAT': '{{Bendahara_Nama}}', '199206072017121001': '{{Bendahara_NIP}}',
-  '7868.EBA.994.002.O.524119': '{{Akun}}',
 }
+KEG = 'Rekonsiliasi dan Pemutakhiran Data Laporan Keuangan dan BMN Kementerian Hak Asasi Manusia Semester I Tahun Anggaran 2026 Tingkat Satuan Kerja'
+AKUN = '7868.EBA.994.002.O.524119'
+
+def swap(p, lit, ph):
+    """Ganti teks yang terpecah di beberapa run dalam satu paragraf."""
+    ts = list(re.finditer(r'(<w:t(?: [^>]*)?>)([^<]*)(</w:t>)', p))
+    full = ''.join(m.group(2) for m in ts)
+    i = full.find(lit)
+    if i < 0: return p, 0
+    j, pos, new, placed = i + len(lit), 0, [], False
+    for m in ts:
+        t = m.group(2); a, b = pos, pos + len(t); pos = b
+        if b <= i or a >= j: new.append(t); continue
+        pre = t[:max(0, i - a)]; post = t[j - a:] if j < b else ''
+        new.append(pre + ('' if placed else ph) + post); placed = True
+    out, last = [], 0
+    for m, nt in zip(ts, new):
+        out.append(p[last:m.start()])
+        out.append(('<w:t xml:space="preserve">' if nt != m.group(2) else m.group(1)) + nt + m.group(3)); last = m.end()
+    out.append(p[last:])
+    return ''.join(out), 1
+
+def swap_all(x, lit, ph):
+    n = [0]
+    def f(m):
+        p, c = swap(m.group(0), lit, ph); n[0] += c; return p
+    x = re.sub(r'<w:p\b[^>]*>.*?</w:p>', f, x, flags=re.S)
+    print(f'{ph}: {n[0]} paragraf')
+    return x
+
+x = swap_all(x, KEG, '{{Kegiatan}}')
+x = swap_all(x, AKUN, '{{Akun}}')
+
 for a, b in lit.items():
     n = x.count(a)
     print(f'{a!r}: {n}x')

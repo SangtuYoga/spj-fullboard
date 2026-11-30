@@ -117,6 +117,10 @@ export default function Page() {
   }
   const addRow = () => setRows((rs) => [...rs, { no: Math.max(0, ...rs.map((r) => r.no)) + 1, nomorSpd: '', nama: '', nip: '-', pangkat: '-', jabatan: '', instansi: '',
     tingkat: 'C', hari: 4, uhPerHari: 130000, jmlTransport: 0, transportPerHari: 258000, tglSp: '', kategori: 'pusat', ikut: true }]);
+  const visible = (r: Row) => !q || (r.nama + r.nomorSpd + r.instansi).toLowerCase().includes(q.toLowerCase());
+  const setAll = (v: boolean) => setRows((rs) => rs.map((r) => (visible(r) ? { ...r, ikut: v } : r)));
+  const shown = rows.filter(visible);
+  const allOn = shown.length > 0 && shown.every((r) => r.ikut);
   const delRow = (i: number) => setRows((rs) => rs.filter((_, j) => j !== i));
 
   async function saveSettings() {
@@ -150,7 +154,12 @@ export default function Page() {
       </section>
 
       <section className="card">
-        <h2>2. Pejabat penandatangan</h2>
+        <h2>2. Kegiatan, akun, dan pejabat penandatangan</h2>
+        <div className="grid" style={{ marginBottom: 12 }}>
+          <div style={{ gridColumn: '1 / -1' }}><label>Nama kegiatan (muncul di Kwitansi, SPD, dan SPTJM setelah kata “Kegiatan”)</label>
+            <input type="text" value={s.kegiatan} onChange={set('kegiatan')} /></div>
+          <div><label>Akun pembayaran (M.A / Akun)</label><input type="text" value={s.akun} onChange={set('akun')} /></div>
+        </div>
         <div className="grid">
           <div><label>Nama PPK</label><input type="text" value={s.ppkNama} onChange={set('ppkNama')} /></div>
           <div><label>NIP PPK</label><input type="text" value={s.ppkNip} onChange={set('ppkNip')} /></div>
@@ -174,13 +183,15 @@ export default function Page() {
           </div>
           <div className="row" style={{ marginBottom: 10 }}>
             <input type="text" placeholder="Cari nama / nomor SPD / instansi…" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 320 }} />
+            <button className="ghost" onClick={() => setAll(true)}>Pilih semua{q ? ' (hasil cari)' : ''}</button>
+            <button className="ghost" onClick={() => setAll(false)}>Batalkan semua{q ? ' (hasil cari)' : ''}</button>
             <button className="ghost" onClick={addRow}>+ Tambah baris</button>
             <input type="text" placeholder="Nama data" value={setName} onChange={(e) => setSetName(e.target.value)} style={{ maxWidth: 220 }} />
             <button onClick={saveData} disabled={!dbOn}>{setId ? 'Simpan perubahan' : 'Simpan data'}</button>
             {!dbOn && <span className="mut">Perlu database Neon</span>}
           </div>
           <div className="tbl"><table>
-            <thead><tr><th></th><th>No</th><th>Nama</th><th>Nomor SPD</th><th>NIP</th><th>Pangkat/Gol</th><th>Jabatan</th><th>Instansi</th><th>Tk</th><th>Tgl SP</th><th>Jenis</th>
+            <thead><tr><th><input type="checkbox" title="Pilih / batalkan semua" checked={allOn} onChange={(e) => setAll(e.target.checked)} /></th><th>No</th><th>Nama</th><th>Nomor SPD</th><th>NIP</th><th>Pangkat/Gol</th><th>Jabatan</th><th>Instansi</th><th>Tk</th><th>Tgl SP</th><th>Jenis</th>
               <th className="r">Hari</th><th className="r">UH/hari</th><th className="r">Jml transp.</th><th className="r">Transp./hari</th><th className="r">Total</th><th></th></tr></thead>
             <tbody>{rows.map((r, i) => {
               const hit = (r.nama + r.nomorSpd + r.instansi).toLowerCase().includes(q.toLowerCase());

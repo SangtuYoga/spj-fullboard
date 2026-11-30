@@ -4,10 +4,12 @@ export interface Rec {
   instansi: string; tingkat: string; hari: number; uhPerHari: number;
   jmlTransport: number; transportPerHari: number; tglSp: string; kategori: Kategori;
 }
-export interface Settings { ppkNama: string; ppkNip: string; bendaharaNama: string; bendaharaNip: string }
+export interface Settings { ppkNama: string; ppkNip: string; bendaharaNama: string; bendaharaNip: string; kegiatan: string; akun: string }
 export const DEFAULT_SETTINGS: Settings = {
   ppkNama: 'FILIPUS NERI BURI SILI', ppkNip: '198205262006041001',
   bendaharaNama: 'TAUFIQ HIDAYAT', bendaharaNip: '199206072017121001',
+  kegiatan: 'Rekonsiliasi dan Pemutakhiran Data Laporan Keuangan dan BMN Kementerian Hak Asasi Manusia Semester I Tahun Anggaran 2026 Tingkat Satuan Kerja',
+  akun: '7868.EBA.994.002.O.524119',
 };
 
 const SAT = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
@@ -42,5 +44,6 @@ export function values(r: Rec, s: Settings): Record<string, string> {
     Uang_Harian: String(r.hari), F13: rp(r.uhPerHari), F14: rp(a.uh), F17: rp(a.tr), Total: rp(a.total),
     Terbilang: t, terbilang: t, Riil: terbilang(a.tr),
     PPK_Nama: s.ppkNama, PPK_NIP: s.ppkNip, Bendahara_Nama: s.bendaharaNama, Bendahara_NIP: s.bendaharaNip,
+    Kegiatan: s.kegiatan, Akun: s.akun,
   };
 }
