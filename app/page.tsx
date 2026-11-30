@@ -123,6 +123,17 @@ export default function Page() {
   const allOn = shown.length > 0 && shown.every((r) => r.ikut);
   const delRow = (i: number) => setRows((rs) => rs.filter((_, j) => j !== i));
 
+  async function lembar(kind: 'nominatif' | 'hadir') {
+    setBusy(true); setErr(''); setMsg(kind === 'nominatif' ? 'Menyusun Nominatif…' : 'Menyusun Daftar Hadir…'); await tick();
+    try {
+      const [{ Packer }, m] = await Promise.all([import('docx'), import('@/lib/lembar')]);
+      const doc = kind === 'nominatif' ? m.buildNominatif(rows, s) : m.buildDaftarHadir(rows, s);
+      save(await Packer.toBlob(doc), `${kind === 'nominatif' ? 'Nominatif' : 'Daftar Hadir'} - ${base()}.docx`);
+      setMsg(`Selesai: ${kind === 'nominatif' ? 'Nominatif' : 'Daftar Hadir'} untuk ${rows.length} peserta.`);
+    } catch (e: any) { setErr('Gagal membuat dokumen: ' + (e?.message ?? e)); }
+    setBusy(false);
+  }
+
   async function saveSettings() {
     const r = await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(s) });
     setMsg(r.ok ? 'Pengaturan tersimpan di database.' : 'Pengaturan tidak tersimpan (DATABASE_URL belum diisi).');
@@ -194,6 +205,23 @@ export default function Page() {
           </div>
         </div>
 
+        <div className="grp">
+          <h3>Nominatif dan daftar hadir</h3>
+          <div className="grid2">
+            <div><label>Nomor Surat Perintah</label><input type="text" value={s.suratPerintah} onChange={set('suratPerintah')} /></div>
+            <div><label>Nomor Surat Keputusan</label><input type="text" value={s.suratKeputusan} onChange={set('suratKeputusan')} /></div>
+            <div className="full"><label>Uraian kegiatan sesuai POK (satu baris = satu butir)</label>
+              <textarea rows={3} value={s.uraianPok} onChange={(e) => setS({ ...s, uraianPok: e.target.value })} /></div>
+            <div><label>Pelaksana Kegiatan di Nominatif — nama</label><input type="text" value={s.pelaksanaNama} onChange={set('pelaksanaNama')} /></div>
+            <div><label>NIP</label><input type="text" value={s.pelaksanaNip} onChange={set('pelaksanaNip')} /></div>
+            <div><label>Pelaksana Kegiatan di Daftar Hadir — nama</label><input type="text" value={s.hadirNama} onChange={set('hadirNama')} /></div>
+            <div><label>NIP</label><input type="text" value={s.hadirNip} onChange={set('hadirNip')} /></div>
+            <div><label>Baris per halaman Daftar Hadir</label>
+              <input type="number" min={5} max={30} value={s.hadirPerHalaman} onChange={(e) => setS({ ...s, hadirPerHalaman: +e.target.value })} />
+              <small className="hint">Makin sedikit baris, makin tinggi kotak tanda tangan (15 ≈ 1,2 cm; 10 ≈ 1,9 cm).</small></div>
+          </div>
+        </div>
+
         <div className="preview">
           <b>Contoh di dokumen</b>
           <div>Kegiatan {s.kegiatan}</div>
@@ -250,6 +278,11 @@ export default function Page() {
             <button disabled={busy || !cnt('pusat')} onClick={() => gabungan('pusat')}>Unduh gabungan Pusat (.docx)</button>
             <button className="ghost" disabled={busy || !sel.length} onClick={perPegawai}>Unduh per pegawai (.zip)</button>
           </div>
+          <div className="row" style={{ marginTop: 10 }}>
+            <button className="ghost" disabled={busy} onClick={() => lembar('nominatif')}>Unduh Nominatif (.docx)</button>
+            <button className="ghost" disabled={busy} onClick={() => lembar('hadir')}>Unduh Daftar Hadir (.docx)</button>
+          </div>
+          <p className="mut">Nominatif dan Daftar Hadir memuat <b>semua {rows.length} baris</b> di tabel (bukan hanya yang dicentang). Daftar Hadir dibuat per hari kegiatan, jumlah peserta per halaman bisa diatur di bagian 2.</p>
         </section>
       )}
 

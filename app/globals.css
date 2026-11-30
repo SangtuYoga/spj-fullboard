@@ -40,3 +40,6 @@ a.btn.ghost { background:transparent; color:var(--pri); border:1px solid var(--l
 .preview b { display:block; color:var(--fg); margin-bottom:4px; }
 input[type=date] { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); font:inherit; color-scheme:light dark; }
 @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); font:inherit; resize:vertical; }
+input[type=number] { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); font:inherit; }
+input.cell[type=number] { width:auto; }

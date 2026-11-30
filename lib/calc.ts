@@ -4,13 +4,17 @@ export interface Rec {
   instansi: string; tingkat: string; hari: number; uhPerHari: number;
   jmlTransport: number; transportPerHari: number; tglSp: string; kategori: Kategori;
 }
-export interface Settings { ppkNama: string; ppkNip: string; bendaharaNama: string; bendaharaNip: string; kegiatan: string; akun: string; tglMulai: string; tglSelesai: string; lokasi: string }
+export interface Settings { ppkNama: string; ppkNip: string; bendaharaNama: string; bendaharaNip: string; kegiatan: string; akun: string; tglMulai: string; tglSelesai: string; lokasi: string; suratPerintah: string; suratKeputusan: string; uraianPok: string; pelaksanaNama: string; pelaksanaNip: string; hadirNama: string; hadirNip: string; hadirPerHalaman: number }
 export const DEFAULT_SETTINGS: Settings = {
   ppkNama: 'FILIPUS NERI BURI SILI', ppkNip: '198205262006041001',
   bendaharaNama: 'TAUFIQ HIDAYAT', bendaharaNip: '199206072017121001',
   kegiatan: 'Rekonsiliasi dan Pemutakhiran Data Laporan Keuangan dan BMN Kementerian Hak Asasi Manusia Semester I Tahun Anggaran 2026 Tingkat Satuan Kerja',
   akun: '7868.EBA.994.002.O.524119',
-  tglMulai: '2026-07-07', tglSelesai: '2026-07-10', lokasi: 'Mercure Alam Sutera, Tangerang'
+  tglMulai: '2026-07-07', tglSelesai: '2026-07-10', lokasi: 'Mercure Alam Sutera, Tangerang',
+  suratPerintah: 'SEK.3-KU.04.02-03', suratKeputusan: 'SEK.3-06.KU.04.02',
+  uraianPok: 'Layanan Perkantoran\nOperasional dan Pemeliharaan Kantor\nPengelola Keuangan dan BMN',
+  pelaksanaNama: 'Sigit Hidayat', pelaksanaNip: '198312032009011003',
+  hadirNama: 'Rendro Kusrianto', hadirNip: '197701152006041001', hadirPerHalaman: 15,
 };
 
 const SAT = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
@@ -81,4 +85,20 @@ export function values(r: Rec, s: Settings): Record<string, string> {
     TglBerangkat: tglHari(s.tglMulai), TglKembali: tglHari(s.tglSelesai), TglSelesai: tglId(s.tglSelesai), TempatTtd: kota(s.lokasi),
     Lama: `${lama} (${kata(lama)}) hari`,
   };
+}
+
+/** Golongan ruang dari kolom pangkat: "Penata (III/c)" -> "III"; "IX" / "-" dipakai apa adanya */
+export function gol(pangkat: string) {
+  const m = pangkat.match(/\((IV|III|II|I)\s*\/\s*[a-eA-E]\)/);
+  if (m) return m[1];
+  const t = pangkat.trim();
+  return t.length <= 4 ? t : '';
+}
+
+/** Daftar tanggal ISO dari mulai sampai selesai (maks. 31 hari) */
+export function eachDay(a: string, b: string): string[] {
+  const n = Math.min(durasi(a, b), 31);
+  if (!n) return [];
+  const [y, m, d] = a.split('-').map(Number);
+  return Array.from({ length: n }, (_, i) => new Date(Date.UTC(y, m - 1, d + i)).toISOString().slice(0, 10));
 }

@@ -24,6 +24,8 @@ export async function PUT(req: Request) {
     bendaharaNama: String(s.bendaharaNama ?? ''), bendaharaNip: String(s.bendaharaNip ?? ''),
     kegiatan: String(s.kegiatan ?? ''), akun: String(s.akun ?? ''),
     tglMulai: String(s.tglMulai ?? ''), tglSelesai: String(s.tglSelesai ?? ''), lokasi: String(s.lokasi ?? ''),
+    hadirPerHalaman: Math.min(30, Math.max(5, Math.round(Number(s.hadirPerHalaman)) || 15)),
+    ...Object.fromEntries(['suratPerintah', 'suratKeputusan', 'uraianPok', 'pelaksanaNama', 'pelaksanaNip', 'hadirNama', 'hadirNip'].map((k) => [k, String(s[k] ?? '')])),
   };
   await ensureTables(sql);
   await sql`INSERT INTO spj_settings (id, data) VALUES (1, ${JSON.stringify(data)}::jsonb)
