@@ -142,12 +142,23 @@ export default function Page() {
   const patch = (i: number, p: Partial<Row>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...p } : r)));
 
   return (
-    <main>
-      <h1>SPJ Kegiatan Fullboard</h1>
-      <p className="sub">Unggah Excel basis rekon, lalu cetak Kwitansi, Daftar Pengeluaran Riil, Rincian Biaya, SPD, dan SPTJM dalam format Word.</p>
+    <main className="app-shell">
+      <aside className="sidebar">
+        <div className="brand"><div className="brand-mark">S</div><div><strong>SPJ FULLBOARD</strong><small>Workspace Perbendaharaan</small></div></div>
+        <div className="nav-label">MENU UTAMA</div>
+        <nav className="side-nav">
+          <a href="#unggah"><span>01</span>Unggah Excel</a>
+          <a href="#pengaturan"><span>02</span>Pengaturan Dokumen</a>
+          <a href="#periksa"><span>03</span>Periksa Data & Cetak</a>
+          <a href="#riwayat"><span>04</span>Riwayat Cetak</a>
+        </nav>
+        <div className="sidebar-note"><span className="status-dot"/> Sistem siap digunakan<small>Pengelolaan dokumen SPJ kegiatan</small></div>
+      </aside>
+      <div className="main-content">
+        <header className="page-header"><div><div className="eyebrow">WORKSPACE / SPJ</div><h1>SPJ Kegiatan Fullboard</h1><p className="sub">Kelola data peserta, pengaturan dokumen, dan proses pencetakan SPJ dalam satu tempat.</p></div><div className="header-chip">● <span>Dashboard</span></div></header>
 
-      <section className="card">
-        <h2>1. Unggah Excel</h2>
+      <section className="card" id="unggah">
+        <div className="section-heading"><div className="step-number">01</div><div><h2>Unggah Excel</h2><p>Mulai dengan mengunggah basis rekon atau membuka data tersimpan.</p></div></div>
         <label className={'drop' + (drag ? ' on' : '')} style={{ display: 'block' }}
           onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
           onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) upload(f); }}>
@@ -165,8 +176,8 @@ export default function Page() {
         </>)}
       </section>
 
-      <section className="card">
-        <h2>2. Pengaturan dokumen</h2>
+      <section className="card" id="pengaturan">
+        <div className="section-heading"><div className="step-number">02</div><div><h2>Pengaturan dokumen</h2><p>Lengkapi informasi kegiatan dan pejabat penandatangan.</p></div></div>
 
         <div className="grp">
           <h3>Kegiatan</h3>
@@ -236,23 +247,22 @@ export default function Page() {
       </section>
 
       {rows.length > 0 && (
-        <section className="card">
-          <h2>3. Periksa data lalu cetak</h2>
-          <div className="stats">
-            <span className="pill">Dicetak: <b>{sel.length}</b></span>
-            <span className="pill">Kanwil: <b>{cnt('kanwil')}</b></span>
-            <span className="pill">Pusat: <b>{cnt('pusat')}</b></span>
-            {noSpd > 0 && <span className="pill err">{noSpd} baris tanpa Nomor SPD (tidak dicetak)</span>}
+        <section className="card data-card" id="periksa">
+          <div className="section-heading"><div className="step-number">03</div><div><h2>Periksa data lalu cetak</h2><p>Validasi peserta, pilih data yang akan diproses, lalu unduh dokumen SPJ.</p></div></div>
+          <div className="stats stats-cards">
+            <div className="stat-card"><span>Dipilih untuk dicetak</span><strong>{sel.length}</strong><small>dari {rows.length} total peserta</small></div>
+            <div className="stat-card"><span>Peserta Kanwil</span><strong>{cnt('kanwil')}</strong><small>Data terpilih</small></div>
+            <div className="stat-card"><span>Peserta Pusat</span><strong>{cnt('pusat')}</strong><small>Data terpilih</small></div>
+            <div className="stat-card"><span>Belum memiliki SPD</span><strong className={noSpd ? 'stat-warn' : ''}>{noSpd}</strong><small>{noSpd ? 'Tidak akan ikut dicetak' : 'Seluruh baris memiliki SPD'}</small></div>
           </div>
-          <div className="row" style={{ marginBottom: 10 }}>
-            <input type="text" placeholder="Cari nama / nomor SPD / instansi…" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 320 }} />
-            <button className="ghost" onClick={() => setAll(true)}>Pilih semua{q ? ' (hasil cari)' : ''}</button>
-            <button className="ghost" onClick={() => setAll(false)}>Batalkan semua{q ? ' (hasil cari)' : ''}</button>
-            <button className="ghost" onClick={addRow}>+ Tambah baris</button>
-            <input type="text" placeholder="Nama data" value={setName} onChange={(e) => setSetName(e.target.value)} style={{ maxWidth: 220 }} />
-            <button onClick={saveData} disabled={!dbOn}>{setId ? 'Simpan perubahan' : 'Simpan data'}</button>
-            {!dbOn && <span className="mut">Perlu database Neon</span>}
+          <div className="data-toolbar">
+            <div className="search-wrap"><span>⌕</span>
+            <input type="text" placeholder="Cari nama, nomor SPD, atau instansi…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+            <button className="ghost" onClick={() => setAll(true)}>Pilih semua</button>
+            <button className="ghost" onClick={() => setAll(false)}>Batalkan pilihan</button>
+            <button className="primary-soft" onClick={addRow}>＋ Tambah peserta</button>
           </div>
+          <div className="save-toolbar"><div><strong>{shown.length} baris ditampilkan</strong><small>Centang peserta yang akan dimasukkan ke dokumen gabungan.</small></div><div className="row"><input type="text" placeholder="Nama data" value={setName} onChange={(e) => setSetName(e.target.value)} style={{ maxWidth: 220 }} /><button onClick={saveData} disabled={!dbOn}>{setId ? 'Simpan perubahan' : 'Simpan data'}</button></div>{!dbOn && <span className="mut">Simpan permanen memerlukan database.</span>}</div>
           <div className="tbl"><table>
             <thead><tr><th><input type="checkbox" title="Pilih / batalkan semua" checked={allOn} onChange={(e) => setAll(e.target.checked)} /></th><th>No</th><th>Nama</th><th>Nomor SPD</th><th>NIP</th><th>Pangkat/Gol</th><th>Jabatan</th><th>Instansi</th><th>Tk</th><th>Tgl SP</th><th>Jenis</th>
               <th className="r">Hari</th><th className="r">UH/hari</th><th className="r">Jml transp.</th><th className="r">Transp./hari</th><th className="r">Total</th><th></th></tr></thead>
@@ -272,27 +282,30 @@ export default function Page() {
                 <td><button className="ghost" title="Hapus baris" onClick={() => delRow(i)}>✕</button></td>
               </tr>); })}</tbody>
           </table></div>
-          <p className="mut">Jenis otomatis: Nomor SPD berawalan “KWH” = Kanwil, selain itu = Pusat. Semua kolom bisa diedit langsung; perubahan dipakai saat mencetak, dan klik “Simpan” agar tersimpan di database.</p>
-          <div className="row">
+          <p className="mut table-note">Jenis otomatis: Nomor SPD berawalan “KWH” = Kanwil, selain itu = Pusat. Semua kolom dapat diedit langsung. Perubahan akan digunakan saat mencetak.</p>
+          <div className="output-heading"><div><h3>Dokumen keluaran</h3><p>Pilih format dokumen yang ingin dibuat.</p></div></div>
+          <div className="output-group"><strong>Dokumen SPJ</strong><div className="row">
             <button disabled={busy || !cnt('kanwil')} onClick={() => gabungan('kanwil')}>Unduh gabungan Kanwil (.docx)</button>
             <button disabled={busy || !cnt('pusat')} onClick={() => gabungan('pusat')}>Unduh gabungan Pusat (.docx)</button>
             <button className="ghost" disabled={busy || !sel.length} onClick={perPegawai}>Unduh per pegawai (.zip)</button>
-          </div>
-          <div className="row" style={{ marginTop: 10 }}>
+          </div></div>
+          <div className="output-group"><strong>Dokumen pendukung</strong><div className="row">
             <button className="ghost" disabled={busy} onClick={() => lembar('nominatif')}>Unduh Nominatif (.docx)</button>
             <button className="ghost" disabled={busy} onClick={() => lembar('hadir')}>Unduh Daftar Hadir (.docx)</button>
-          </div>
+          </div></div>
           <p className="mut">Nominatif dan Daftar Hadir memuat <b>semua {rows.length} baris</b> di tabel (bukan hanya yang dicentang). Daftar Hadir dibuat per hari kegiatan, jumlah peserta per halaman bisa diatur di bagian 2.</p>
         </section>
       )}
 
       {hist.length > 0 && (
-        <section className="card">
-          <h2>Riwayat cetak</h2>
+        <section className="card" id="riwayat">
+          <div className="section-heading"><div className="step-number">04</div><div><h2>Riwayat cetak</h2><p>Aktivitas pembuatan dokumen sebelumnya.</p></div></div>
           <table><tbody>{hist.map((h) => (
             <tr key={h.id}><td>{new Date(h.created_at).toLocaleString('id-ID')}</td><td>{h.filename}</td><td>{h.total} pegawai (Kanwil {h.kanwil}, Pusat {h.pusat})</td></tr>))}</tbody></table>
         </section>
       )}
+      <footer className="app-footer">SPJ Fullboard <span>•</span> Workspace Pengelolaan Dokumen</footer>
+      </div>
     </main>
   );
 }
