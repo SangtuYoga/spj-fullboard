@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   if (!file) return Response.json({ error: 'File belum dipilih' }, { status: 400 });
   const wb = new ExcelJS.Workbook();
   try { await wb.xlsx.load(Buffer.from(await file.arrayBuffer()) as any); }
-  catch { return Response.json({ error: 'File bukan .xlsx yang valid' }, { status: 400 }); }
+  catch { return Response.json({ error: 'File bukan .xlsx/.xlsm yang valid' }, { status: 400 }); }
 
   const ws = wb.getWorksheet('SPJ') ?? wb.worksheets[0];
   const head = (c: number) => str(val(ws.getRow(1).getCell(c))).toLowerCase();

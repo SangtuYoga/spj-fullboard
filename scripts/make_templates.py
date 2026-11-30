@@ -61,7 +61,9 @@ def swap(p, lit, ph):
         out.append(p[last:m.start()])
         out.append(('<w:t xml:space="preserve">' if nt != m.group(2) else m.group(1)) + nt + m.group(3)); last = m.end()
     out.append(p[last:])
-    return ''.join(out), 1
+    q = ''.join(out)
+    q2, c = swap(q, lit, ph)          # kemunculan berikutnya di paragraf yang sama
+    return q2, 1 + c
 
 def swap_all(x, lit, ph):
     n = [0]
@@ -72,6 +74,13 @@ def swap_all(x, lit, ph):
     return x
 
 x = swap_all(x, KEG, '{{Kegiatan}}')
+x = swap_all(x, '7 \u2013 10 Juli 2026', '{{Rentang}}')
+x = swap_all(x, '7 - 10 Juli 2026', '{{RentangH}}')
+x = swap_all(x, 'Selasa, 7 Juli 2026', '{{TglBerangkat}}')
+x = swap_all(x, 'Jumat, 10 Juli 2026', '{{TglKembali}}')
+x = swap_all(x, '4 (empat) hari', '{{Lama}}')
+x = swap_all(x, 'Mercure Alam Sutera, Tangerang', '{{Lokasi}}')
+x = swap_all(x, '10 Juli 2026', '{{TglSelesai}}')
 x = swap_all(x, AKUN, '{{Akun}}')
 
 for a, b in lit.items():

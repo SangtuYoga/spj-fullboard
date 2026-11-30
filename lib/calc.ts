@@ -4,12 +4,13 @@ export interface Rec {
   instansi: string; tingkat: string; hari: number; uhPerHari: number;
   jmlTransport: number; transportPerHari: number; tglSp: string; kategori: Kategori;
 }
-export interface Settings { ppkNama: string; ppkNip: string; bendaharaNama: string; bendaharaNip: string; kegiatan: string; akun: string }
+export interface Settings { ppkNama: string; ppkNip: string; bendaharaNama: string; bendaharaNip: string; kegiatan: string; akun: string; tglMulai: string; tglSelesai: string; lokasi: string }
 export const DEFAULT_SETTINGS: Settings = {
   ppkNama: 'FILIPUS NERI BURI SILI', ppkNip: '198205262006041001',
   bendaharaNama: 'TAUFIQ HIDAYAT', bendaharaNip: '199206072017121001',
   kegiatan: 'Rekonsiliasi dan Pemutakhiran Data Laporan Keuangan dan BMN Kementerian Hak Asasi Manusia Semester I Tahun Anggaran 2026 Tingkat Satuan Kerja',
   akun: '7868.EBA.994.002.O.524119',
+  tglMulai: '2026-07-07', tglSelesai: '2026-07-10', lokasi: 'Mercure Alam Sutera, Tangerang',
 };
 
 const SAT = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
@@ -24,6 +25,27 @@ function sp(n: number): string {
   for (const [d, w] of u) if (n >= d) return sp(Math.floor(n / d)) + ' ' + w + (n % d ? ' ' + sp(n % d) : '');
   return '';
 }
+export const kata = (n: number) => sp(n);
+
+const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+/** 'YYYY-MM-DD' -> bagian tanggal (tanpa zona waktu) */
+function ymd(iso: string) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return { y, m: m - 1, d, dow: new Date(Date.UTC(y, m - 1, d)).getUTCDay() };
+}
+export const tglId = (iso: string) => { if (!iso) return ''; const t = ymd(iso); return `${t.d} ${BLN[t.m]} ${t.y}`; };
+export const tglHari = (iso: string) => (iso ? `${HARI[ymd(iso).dow]}, ${tglId(iso)}` : '');
+/** '7 – 10 Juli 2026', '30 Juni – 3 Juli 2026', atau lengkap bila beda tahun */
+export function rentang(a: string, b: string, sep = '\u2013') {
+  if (!a || !b) return tglId(a || b);
+  const x = ymd(a), y = ymd(b);
+  if (a === b) return tglId(a);
+  if (x.y === y.y && x.m === y.m) return `${x.d} ${sep} ${y.d} ${BLN[y.m]} ${y.y}`;
+  if (x.y === y.y) return `${x.d} ${BLN[x.m]} ${sep} ${y.d} ${BLN[y.m]} ${y.y}`;
+  return `${tglId(a)} ${sep} ${tglId(b)}`;
+}
+
 export const terbilang = (n: number) =>
   n <= 0 ? 'Nihil' : sp(Math.round(n)).replace(/\b\w/g, (c) => c.toUpperCase()) + ' Rupiah';
 export const rp = (n: number) => (n <= 0 ? '0' : Math.round(n).toLocaleString('id-ID'));
@@ -44,6 +66,9 @@ export function values(r: Rec, s: Settings): Record<string, string> {
     Uang_Harian: String(r.hari), F13: rp(r.uhPerHari), F14: rp(a.uh), F17: rp(a.tr), Total: rp(a.total),
     Terbilang: t, terbilang: t, Riil: terbilang(a.tr),
     PPK_Nama: s.ppkNama, PPK_NIP: s.ppkNip, Bendahara_Nama: s.bendaharaNama, Bendahara_NIP: s.bendaharaNip,
-    Kegiatan: s.kegiatan, Akun: s.akun,
+    Kegiatan: s.kegiatan, Akun: s.akun, Lokasi: s.lokasi,
+    Rentang: rentang(s.tglMulai, s.tglSelesai), RentangH: rentang(s.tglMulai, s.tglSelesai, '-'),
+    TglBerangkat: tglHari(s.tglMulai), TglKembali: tglHari(s.tglSelesai), TglSelesai: tglId(s.tglSelesai),
+    Lama: `${r.hari} (${kata(r.hari)}) hari`,
   };
 }

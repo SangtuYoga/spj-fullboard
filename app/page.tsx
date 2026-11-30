@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import JSZip from 'jszip';
-import { DEFAULT_SETTINGS, amounts, values, rp, type Kategori, type Rec, type Settings } from '@/lib/calc';
+import { DEFAULT_SETTINGS, rentang, tglId, amounts, values, rp, type Kategori, type Rec, type Settings } from '@/lib/calc';
 import { loadTemplate, mergedDocx, singleDocx, type Tpl } from '@/lib/merge';
 
 type Row = Rec & { ikut: boolean };
@@ -51,7 +51,7 @@ export default function Page() {
     const res = await fetch('/api/parse', { method: 'POST', body: fd });
     const d = await res.json();
     if (!res.ok) { setErr(d.error || 'Gagal membaca file'); setMsg(''); return; }
-    setFileName(f.name); setSetId(null); setSetName(f.name.replace(/\.xlsx?$/i, ''));
+    setFileName(f.name); setSetId(null); setSetName(f.name.replace(/\.xls[xm]?$/i, ''));
     setRows((d.records as Rec[]).map((r) => ({ ...r, ikut: !!r.nomorSpd })));
     setMsg(`Terbaca ${d.records.length} baris dari sheet "${d.sheet}".`);
   }
@@ -60,7 +60,7 @@ export default function Page() {
     if (!tpl.current[k]) tpl.current[k] = await (await fetch(`/templates/${k}.docx`)).arrayBuffer();
     return loadTemplate(tpl.current[k]!);
   }
-  const base = () => safe(fileName.replace(/\.xlsx?$/i, '')) || 'basis_rekon';
+  const base = () => safe(fileName.replace(/\.xls[xm]?$/i, '')) || 'basis_rekon';
 
   async function run(job: () => Promise<void>) {
     setBusy(true); setErr('');
@@ -140,8 +140,8 @@ export default function Page() {
         <label className={'drop' + (drag ? ' on' : '')} style={{ display: 'block' }}
           onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
           onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) upload(f); }}>
-          {fileName || 'Klik atau seret file basis_rekon.xlsx ke sini'}
-          <input type="file" accept=".xlsx" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+          {fileName || 'Klik atau seret file basis_rekon (.xlsx atau .xlsm) ke sini'}
+          <input type="file" accept=".xlsx,.xlsm" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
         </label>
         {err && <p className="err">{err}</p>}
         {!err && msg && <p className="mut">{msg}</p>}
@@ -159,7 +159,12 @@ export default function Page() {
           <div style={{ gridColumn: '1 / -1' }}><label>Nama kegiatan (muncul di Kwitansi, SPD, dan SPTJM setelah kata “Kegiatan”)</label>
             <input type="text" value={s.kegiatan} onChange={set('kegiatan')} /></div>
           <div><label>Akun pembayaran (M.A / Akun)</label><input type="text" value={s.akun} onChange={set('akun')} /></div>
+          <div><label>Lokasi kegiatan</label><input type="text" value={s.lokasi} onChange={set('lokasi')} /></div>
+          <div><label>Tanggal mulai kegiatan</label><input type="date" value={s.tglMulai} onChange={set('tglMulai')} /></div>
+          <div><label>Tanggal selesai (juga tanggal tanda tangan)</label><input type="date" value={s.tglSelesai} onChange={set('tglSelesai')} /></div>
         </div>
+        {s.tglMulai && s.tglSelesai && s.tglSelesai < s.tglMulai && <p className="err">Tanggal selesai lebih awal dari tanggal mulai.</p>}
+        <p className="mut" style={{ marginTop: 0 }}>Tampil di dokumen: {rentang(s.tglMulai, s.tglSelesai)} di {s.lokasi}; tanda tangan “Jakarta, {tglId(s.tglSelesai)}”.</p>
         <div className="grid">
           <div><label>Nama PPK</label><input type="text" value={s.ppkNama} onChange={set('ppkNama')} /></div>
           <div><label>NIP PPK</label><input type="text" value={s.ppkNip} onChange={set('ppkNip')} /></div>
