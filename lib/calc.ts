@@ -22,10 +22,20 @@ export const REQUIRED: [keyof Settings, string][] = [
   ['tglMulai', 'Tanggal mulai'], ['tglSelesai', 'Tanggal selesai'],
   ['ppkNama', 'Nama PPK'], ['ppkNip', 'NIP PPK'], ['bendaharaNama', 'Nama Bendahara'], ['bendaharaNip', 'NIP Bendahara'],
 ];
-/** Isian tambahan khusus Nominatif dan Daftar Hadir */
+/** Isian tambahan khusus Nominatif (nama + NIP pelaksana wajib agar kolom tanda tangan tidak kosong) */
+export const REQUIRED_NOMINATIF: [keyof Settings, string][] = [
+  ['pelaksanaNama', 'Nama pelaksana (Nominatif)'], ['pelaksanaNip', 'NIP pelaksana (Nominatif)'],
+];
+/** Isian tambahan khusus Daftar Hadir */
+export const REQUIRED_HADIR: [keyof Settings, string][] = [
+  ['hadirNama', 'Nama pelaksana (Daftar Hadir)'], ['hadirNip', 'NIP pelaksana (Daftar Hadir)'],
+];
+/** Panjang NIP PNS yang lazim: 18 digit */
+export const NIP_LEN = 18;
+export const nipOk = (v: string) => v.length === NIP_LEN;
+/** Isian pelengkap Nominatif yang tidak mengunci tombol cetak */
 export const REQUIRED_LEMBAR: [keyof Settings, string][] = [
   ['suratPerintah', 'Nomor Surat Perintah'], ['suratKeputusan', 'Nomor Surat Keputusan'], ['uraianPok', 'Uraian POK'],
-  ['pelaksanaNama', 'Pelaksana (Nominatif)'], ['pelaksanaNip', 'NIP Pelaksana'], ['hadirNama', 'Pelaksana (Daftar Hadir)'], ['hadirNip', 'NIP Daftar Hadir'],
 ];
 export const missing = (s: Settings, list: [keyof Settings, string][]) =>
   list.filter(([k]) => !String(s[k]).trim()).map(([key, label]) => ({ key, label }));

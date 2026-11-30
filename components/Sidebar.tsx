@@ -37,6 +37,10 @@ export function Sidebar({ steps }: { steps: Step[] }) {
           </button>
         ))}
       </nav>
+      <div className="side-prog" aria-hidden>
+        <div className="side-prog-bar"><span style={{ width: `${(steps.filter((t) => t.state === 'done').length / 3) * 100}%` }} /></div>
+        <small>{steps.filter((t) => t.state === 'done').length} dari 3 langkah selesai</small>
+      </div>
     </aside>
   );
 }

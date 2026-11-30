@@ -16,6 +16,12 @@ export function Readiness({ x }: { x: Spj }) {
     x.noSpd === 0
       ? { level: 'ok', text: 'Semua baris memiliki Nomor SPD' }
       : { level: 'warn', text: `${x.noSpd} baris belum punya Nomor SPD (tidak dicentang otomatis)` },
+    x.missingNominatif.length === 0
+      ? { level: 'ok', text: 'Nominatif siap dicetak (pelaksana lengkap)' }
+      : { level: 'warn', text: `Nominatif terkunci: ${x.missingNominatif.map((m) => m.label).join(', ')} belum diisi`, link: '#set-nominatif' },
+    x.missingHadir.length === 0
+      ? { level: 'ok', text: 'Daftar Hadir siap dicetak (pelaksana lengkap)' }
+      : { level: 'warn', text: `Daftar Hadir terkunci: ${x.missingHadir.map((m) => m.label).join(', ')} belum diisi`, link: '#set-hadir' },
   ];
   if (x.hariBeda > 0) {
     items.push({ level: 'warn', text: `${x.hariBeda} peserta terpilih punya kolom Hari ≠ ${x.lama}. SPD tetap menulis ${x.lama} hari; uang harian dihitung dari kolom Hari.` });

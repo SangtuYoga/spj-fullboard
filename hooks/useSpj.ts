@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DEFAULT_SETTINGS, REQUIRED, REQUIRED_LEMBAR, durasi, missing, type Kategori, type Rec, type Settings } from '@/lib/calc';
+import { DEFAULT_SETTINGS, REQUIRED, REQUIRED_HADIR, REQUIRED_LEMBAR, REQUIRED_NOMINATIF, durasi, missing, type Kategori, type Rec, type Settings } from '@/lib/calc';
 import { api } from '@/lib/api';
 import { EXT, baseName, save } from '@/lib/download';
 import type { Output } from '@/lib/generate';
@@ -67,6 +67,9 @@ export function useSpj() {
   const noSpd = useMemo(() => rows.filter((r) => !r.nomorSpd).length, [rows]);
   const missingReq = useMemo(() => missing(s, REQUIRED), [s]);
   const missingLembar = useMemo(() => missing(s, REQUIRED_LEMBAR), [s]);
+  // Nama + NIP pelaksana wajib: tanpa itu Nominatif / Daftar Hadir tidak boleh dicetak
+  const missingNominatif = useMemo(() => missing(s, REQUIRED_NOMINATIF), [s]);
+  const missingHadir = useMemo(() => missing(s, REQUIRED_HADIR), [s]);
   const lama = durasi(s.tglMulai, s.tglSelesai);
   const hariBeda = useMemo(() => (lama ? sel.filter((r) => r.hari !== lama).length : 0), [sel, lama]);
   const needle = q.trim().toLowerCase();
@@ -218,7 +221,16 @@ export function useSpj() {
     const out = await g.perPegawai(sel, s, baseName(fileName), setProgress);
     return { out, done: `Selesai: ${sel.length} dokumen.`, log: { kanwil: selKanwil.length, pusat: selPusat.length } };
   });
-  const printLembar = (kind: 'nominatif' | 'hadir') => run(async () => {
+  const printLembar = (kind: 'nominatif' | 'hadir') => {
+    const miss = kind === 'nominatif' ? missingNominatif : missingHadir;
+    if (miss.length) {
+      fail(`${kind === 'nominatif' ? 'Nominatif' : 'Daftar Hadir'} belum bisa dicetak. Lengkapi dulu: ${miss.map((m) => m.label).join(', ')}.`);
+      document.getElementById(kind === 'nominatif' ? 'set-nominatif' : 'set-hadir')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return Promise.resolve();
+    }
+    return doLembar(kind);
+  };
+  const doLembar = (kind: 'nominatif' | 'hadir') => run(async () => {
     const g = await gen();
     setProgress(kind === 'nominatif' ? 'Menyusun Nominatif…' : 'Menyusun Daftar Hadir…');
     const out = await g.lembar(kind, rows, s, baseName(fileName));
@@ -229,7 +241,7 @@ export function useSpj() {
     // state
     rows, fileName, s, dbOn, notice, dialog, busy, progress, hist, sets, setId, setName, q, dirty, savedAt, autoName, canAutosave,
     // turunan
-    sel, selKanwil, selPusat, noSpd, missingReq, missingLembar, lama, hariBeda, shown, settingsDone, ready,
+    sel, selKanwil, selPusat, noSpd, missingReq, missingLembar, missingNominatif, missingHadir, lama, hariBeda, shown, settingsDone, ready,
     // aksi
     setQ, setSetName, setNotice, setDialog, upload, patchRow, deleteRow, addRow, setAll,
     saveData, openData, deleteData, update, saveSettings, clearSettings, exportExcel, enableAutosave, disableAutosave, printGabungan, printPerPegawai, printLembar,
