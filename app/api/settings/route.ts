@@ -24,6 +24,7 @@ export async function PUT(req: Request) {
     bendaharaNama: String(s.bendaharaNama ?? ''), bendaharaNip: String(s.bendaharaNip ?? ''),
     kegiatan: String(s.kegiatan ?? ''), akun: String(s.akun ?? ''),
     tglMulai: String(s.tglMulai ?? ''), tglSelesai: String(s.tglSelesai ?? ''), lokasi: String(s.lokasi ?? ''),
+    tempatBerangkat: String(s.tempatBerangkat ?? ''),
     hadirPerHalaman: Math.min(30, Math.max(5, Math.round(Number(s.hadirPerHalaman)) || 15)),
     ...Object.fromEntries(['suratPerintah', 'suratKeputusan', 'uraianPok', 'pelaksanaNama', 'pelaksanaNip', 'hadirNama', 'hadirNip'].map((k) => [k, String(s[k] ?? '')])),
   };

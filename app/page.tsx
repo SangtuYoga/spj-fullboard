@@ -185,9 +185,12 @@ export default function Page() {
             <div className="full"><label>Nama kegiatan</label>
               <input type="text" value={s.kegiatan} onChange={set('kegiatan')} placeholder="Contoh: Rapat Koordinasi Penyusunan Laporan Keuangan" />
               <small className="hint">Muncul di Kwitansi, SPD, dan SPTJM setelah kata “Kegiatan”.</small></div>
-            <div><label>Lokasi kegiatan</label>
-              <input type="text" value={s.lokasi} onChange={set('lokasi')} placeholder="Nama hotel, Kota" />
-              <small className="hint">Format “nama tempat, kota”. Kota (setelah koma terakhir) dipakai untuk tanda tangan.</small></div>
+            <div><label>Lokasi kegiatan / tempat tujuan</label>
+              <input type="text" value={s.lokasi} onChange={set('lokasi')} placeholder="Contoh: Hotel Indonesia, Bali" />
+              <small className="hint">Format “nama tempat, kota”. Kota (setelah koma terakhir) dipakai untuk tanda tangan dan tempat tujuan SPD.</small></div>
+            <div><label>Tempat berangkat (SPD dan Kwitansi)</label>
+              <input type="text" value={s.tempatBerangkat} onChange={set('tempatBerangkat')} placeholder="Contoh: Jakarta" />
+              <small className="hint">Diisi sebagai kota/tempat asal perjalanan. Akan muncul pada kolom Tempat Berangkat di SPD dan asal perjalanan pada Kwitansi.</small></div>
             <div><label>Akun pembayaran (M.A / Akun)</label>
               <input type="text" value={s.akun} onChange={set('akun')} placeholder="Contoh: 7868.EBA.994.002.O.524119" /></div>
           </div>
@@ -236,7 +239,8 @@ export default function Page() {
         <div className="preview">
           <b>Contoh di dokumen</b>
           <div>Kegiatan {s.kegiatan}</div>
-          <div>pada tanggal {rentang(s.tglMulai, s.tglSelesai)} di {s.lokasi} · lama {durasi(s.tglMulai, s.tglSelesai)} hari</div>
+          <div>Perjalanan: {s.tempatBerangkat || '[tempat berangkat]'} – {s.lokasi || '[tempat tujuan]'}</div>
+          <div>pada tanggal {rentang(s.tglMulai, s.tglSelesai)} · lama {durasi(s.tglMulai, s.tglSelesai)} hari</div>
           <div>Tanda tangan dan “Dikeluarkan di”: {kota(s.lokasi)}, {tglId(s.tglSelesai)}</div>
         </div>
 

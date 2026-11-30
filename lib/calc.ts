@@ -4,12 +4,12 @@ export interface Rec {
   instansi: string; tingkat: string; hari: number; uhPerHari: number;
   jmlTransport: number; transportPerHari: number; tglSp: string; kategori: Kategori;
 }
-export interface Settings { ppkNama: string; ppkNip: string; bendaharaNama: string; bendaharaNip: string; kegiatan: string; akun: string; tglMulai: string; tglSelesai: string; lokasi: string; suratPerintah: string; suratKeputusan: string; uraianPok: string; pelaksanaNama: string; pelaksanaNip: string; hadirNama: string; hadirNip: string; hadirPerHalaman: number }
+export interface Settings { ppkNama: string; ppkNip: string; bendaharaNama: string; bendaharaNip: string; kegiatan: string; akun: string; tglMulai: string; tglSelesai: string; lokasi: string; tempatBerangkat: string; suratPerintah: string; suratKeputusan: string; uraianPok: string; pelaksanaNama: string; pelaksanaNip: string; hadirNama: string; hadirNip: string; hadirPerHalaman: number }
 export const DEFAULT_SETTINGS: Settings = {
   ppkNama: '', ppkNip: '',
   bendaharaNama: '', bendaharaNip: '',
   kegiatan: '', akun: '',
-  tglMulai: '', tglSelesai: '', lokasi: '',
+  tglMulai: '', tglSelesai: '', lokasi: '', tempatBerangkat: '',
   suratPerintah: '', suratKeputusan: '',
   uraianPok: '',
   pelaksanaNama: '', pelaksanaNip: '',
@@ -79,7 +79,7 @@ export function values(r: Rec, s: Settings): Record<string, string> {
     Uang_Harian: String(r.hari), F13: rp(r.uhPerHari), F14: rp(a.uh), F17: rp(a.tr), Total: rp(a.total),
     Terbilang: t, terbilang: t, Riil: terbilang(a.tr),
     PPK_Nama: s.ppkNama, PPK_NIP: s.ppkNip, Bendahara_Nama: s.bendaharaNama, Bendahara_NIP: s.bendaharaNip,
-    Kegiatan: s.kegiatan, Akun: s.akun, Lokasi: s.lokasi,
+    Kegiatan: s.kegiatan, Akun: s.akun, Lokasi: s.lokasi, TempatBerangkat: s.tempatBerangkat,
     Rentang: rentang(s.tglMulai, s.tglSelesai), RentangH: rentang(s.tglMulai, s.tglSelesai, '-'),
     TglBerangkat: tglHari(s.tglMulai), TglKembali: tglHari(s.tglSelesai), TglSelesai: tglId(s.tglSelesai), TempatTtd: kota(s.lokasi),
     Lama: `${lama} (${kata(lama)}) hari`,
