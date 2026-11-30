@@ -24,3 +24,7 @@ th { position:sticky; top:0; background:var(--card); }
 td.r, th.r { text-align:right; }
 .off td { color:var(--mut); }
 .err { color:var(--warn); } .ok { color:var(--ok); } .mut { color:var(--mut); font-size:13px; }
+input.cell { padding:4px 6px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--fg); font:inherit; font-size:13px; }
+input.cell:hover { border-color:var(--line); } input.cell:focus { border-color:var(--pri); background:var(--bg); outline:none; }
+input.cell.r { text-align:right; }
+td select { padding:4px 6px; min-width:84px; }

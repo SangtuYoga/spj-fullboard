@@ -27,10 +27,16 @@ export default function Page() {
   const [busy, setBusy] = useState(false);
   const [drag, setDrag] = useState(false);
   const [hist, setHist] = useState<any[]>([]);
+  const [sets, setSets] = useState<any[]>([]);
+  const [setId, setSetId] = useState<number | null>(null);
+  const [setName, setSetName] = useState('');
+  const [q, setQ] = useState('');
   const tpl = useRef<Partial<Record<Kategori, ArrayBuffer>>>({});
 
   const loadHist = () => fetch('/api/history').then((r) => r.json()).then((d) => setHist(d.rows ?? [])).catch(() => {});
+  const loadSets = () => fetch('/api/datasets').then((r) => r.json()).then((d) => setSets(d.rows ?? [])).catch(() => {});
   useEffect(() => {
+    loadSets();
     fetch('/api/settings').then((r) => r.json()).then((d) => { setS(d.settings); setDbOn(d.db); }).catch(() => {});
     loadHist();
   }, []);
@@ -45,7 +51,7 @@ export default function Page() {
     const res = await fetch('/api/parse', { method: 'POST', body: fd });
     const d = await res.json();
     if (!res.ok) { setErr(d.error || 'Gagal membaca file'); setMsg(''); return; }
-    setFileName(f.name);
+    setFileName(f.name); setSetId(null); setSetName(f.name.replace(/\.xlsx?$/i, ''));
     setRows((d.records as Rec[]).map((r) => ({ ...r, ikut: !!r.nomorSpd })));
     setMsg(`Terbaca ${d.records.length} baris dari sheet "${d.sheet}".`);
   }
@@ -90,6 +96,29 @@ export default function Page() {
     setMsg(`Selesai: ${sel.length} dokumen.`);
   });
 
+  async function saveData() {
+    const body = JSON.stringify({ id: setId, name: setName || fileName || 'Tanpa nama', rows });
+    const r = await fetch('/api/datasets', { method: setId ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    const d = await r.json();
+    if (!r.ok) { setErr(d.error || 'Gagal menyimpan'); return; }
+    setSetId(d.id); setErr(''); setMsg(`Data "${setName}" tersimpan (${rows.length} baris).`); loadSets();
+  }
+  async function openData(id: number) {
+    const d = await (await fetch('/api/datasets?id=' + id)).json();
+    if (d.error) { setErr(d.error); return; }
+    setRows(d.data); setSetId(d.id); setSetName(d.name); setFileName(d.name); setErr(''); setMsg(`Dibuka: "${d.name}" (${d.data.length} baris).`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  async function delData(id: number) {
+    if (!confirm('Hapus data tersimpan ini?')) return;
+    await fetch('/api/datasets?id=' + id, { method: 'DELETE' });
+    if (id === setId) setSetId(null);
+    loadSets();
+  }
+  const addRow = () => setRows((rs) => [...rs, { no: Math.max(0, ...rs.map((r) => r.no)) + 1, nomorSpd: '', nama: '', nip: '-', pangkat: '-', jabatan: '', instansi: '',
+    tingkat: 'C', hari: 4, uhPerHari: 130000, jmlTransport: 0, transportPerHari: 258000, tglSp: '', kategori: 'pusat', ikut: true }]);
+  const delRow = (i: number) => setRows((rs) => rs.filter((_, j) => j !== i));
+
   async function saveSettings() {
     const r = await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(s) });
     setMsg(r.ok ? 'Pengaturan tersimpan di database.' : 'Pengaturan tidak tersimpan (DATABASE_URL belum diisi).');
@@ -112,6 +141,12 @@ export default function Page() {
         </label>
         {err && <p className="err">{err}</p>}
         {!err && msg && <p className="mut">{msg}</p>}
+        {sets.length > 0 && (<>
+          <h2 style={{ marginTop: 16 }}>Atau buka data tersimpan</h2>
+          <table><tbody>{sets.map((x) => (
+            <tr key={x.id}><td>{x.name}</td><td>{x.jumlah} baris</td><td>{new Date(x.updated_at).toLocaleString('id-ID')}</td>
+              <td><button className="ghost" onClick={() => openData(x.id)}>Buka</button> <button className="ghost" onClick={() => delData(x.id)}>Hapus</button></td></tr>))}</tbody></table>
+        </>)}
       </section>
 
       <section className="card">
@@ -137,18 +172,33 @@ export default function Page() {
             <span className="pill">Pusat: <b>{cnt('pusat')}</b></span>
             {noSpd > 0 && <span className="pill err">{noSpd} baris tanpa Nomor SPD (tidak dicetak)</span>}
           </div>
+          <div className="row" style={{ marginBottom: 10 }}>
+            <input type="text" placeholder="Cari nama / nomor SPD / instansi…" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 320 }} />
+            <button className="ghost" onClick={addRow}>+ Tambah baris</button>
+            <input type="text" placeholder="Nama data" value={setName} onChange={(e) => setSetName(e.target.value)} style={{ maxWidth: 220 }} />
+            <button onClick={saveData} disabled={!dbOn}>{setId ? 'Simpan perubahan' : 'Simpan data'}</button>
+            {!dbOn && <span className="mut">Perlu database Neon</span>}
+          </div>
           <div className="tbl"><table>
-            <thead><tr><th></th><th>No</th><th>Nama</th><th>Nomor SPD</th><th>Instansi</th><th>Jenis</th><th className="r">Uang harian</th><th className="r">Transport</th><th className="r">Total</th></tr></thead>
-            <tbody>{rows.map((r, i) => { const a = amounts(r); return (
+            <thead><tr><th></th><th>No</th><th>Nama</th><th>Nomor SPD</th><th>NIP</th><th>Pangkat/Gol</th><th>Jabatan</th><th>Instansi</th><th>Tk</th><th>Tgl SP</th><th>Jenis</th>
+              <th className="r">Hari</th><th className="r">UH/hari</th><th className="r">Jml transp.</th><th className="r">Transp./hari</th><th className="r">Total</th><th></th></tr></thead>
+            <tbody>{rows.map((r, i) => {
+              const hit = (r.nama + r.nomorSpd + r.instansi).toLowerCase().includes(q.toLowerCase());
+              if (q && !hit) return null;
+              const t = (k: keyof Rec, w = 140) => (<td><input className="cell" style={{ width: w }} value={String(r[k])} onChange={(e) => patch(i, { [k]: e.target.value } as any)} /></td>);
+              const n = (k: keyof Rec, w = 90) => (<td><input className="cell r" type="number" style={{ width: w }} value={r[k] as number} onChange={(e) => patch(i, { [k]: +e.target.value } as any)} /></td>);
+              return (
               <tr key={i} className={r.ikut ? '' : 'off'}>
                 <td><input type="checkbox" checked={r.ikut} onChange={(e) => patch(i, { ikut: e.target.checked })} /></td>
-                <td>{r.no}</td><td>{r.nama}</td><td>{r.nomorSpd || <span className="err">— kosong —</span>}</td><td>{r.instansi}</td>
-                <td><select value={r.kategori} onChange={(e) => patch(i, { kategori: e.target.value as Kategori })}>
+                {n('no', 56)}{t('nama', 200)}{t('nomorSpd', 180)}{t('nip', 160)}{t('pangkat', 190)}{t('jabatan', 220)}{t('instansi', 170)}{t('tingkat', 44)}{t('tglSp', 110)}
+                <td><select style={{ width: 84 }} value={r.kategori} onChange={(e) => patch(i, { kategori: e.target.value as Kategori })}>
                   <option value="kanwil">Kanwil</option><option value="pusat">Pusat</option></select></td>
-                <td className="r">{rp(a.uh)}</td><td className="r">{rp(a.tr)}</td><td className="r">{rp(a.total)}</td>
+                {n('hari', 60)}{n('uhPerHari', 100)}{n('jmlTransport', 70)}{n('transportPerHari', 100)}
+                <td className="r">{rp(amounts(r).total)}</td>
+                <td><button className="ghost" title="Hapus baris" onClick={() => delRow(i)}>✕</button></td>
               </tr>); })}</tbody>
           </table></div>
-          <p className="mut">Jenis otomatis: Nomor SPD berawalan “KWH” = Kanwil, selain itu = Pusat. Bisa diubah per baris.</p>
+          <p className="mut">Jenis otomatis: Nomor SPD berawalan “KWH” = Kanwil, selain itu = Pusat. Semua kolom bisa diedit langsung; perubahan dipakai saat mencetak, dan klik “Simpan” agar tersimpan di database.</p>
           <div className="row">
             <button disabled={busy || !cnt('kanwil')} onClick={() => gabungan('kanwil')}>Unduh gabungan Kanwil (.docx)</button>
             <button disabled={busy || !cnt('pusat')} onClick={() => gabungan('pusat')}>Unduh gabungan Pusat (.docx)</button>
