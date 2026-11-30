@@ -183,13 +183,13 @@ export default function Page() {
           <h3>Kegiatan</h3>
           <div className="grid2">
             <div className="full"><label>Nama kegiatan</label>
-              <input type="text" value={s.kegiatan} onChange={set('kegiatan')} />
+              <input type="text" value={s.kegiatan} onChange={set('kegiatan')} placeholder="Contoh: Rapat Koordinasi Penyusunan Laporan Keuangan" />
               <small className="hint">Muncul di Kwitansi, SPD, dan SPTJM setelah kata “Kegiatan”.</small></div>
             <div><label>Lokasi kegiatan</label>
               <input type="text" value={s.lokasi} onChange={set('lokasi')} placeholder="Nama hotel, Kota" />
               <small className="hint">Format “nama tempat, kota”. Kota (setelah koma terakhir) dipakai untuk tanda tangan.</small></div>
             <div><label>Akun pembayaran (M.A / Akun)</label>
-              <input type="text" value={s.akun} onChange={set('akun')} /></div>
+              <input type="text" value={s.akun} onChange={set('akun')} placeholder="Contoh: 7868.EBA.994.002.O.524119" /></div>
           </div>
         </div>
 
@@ -197,9 +197,9 @@ export default function Page() {
           <h3>Waktu</h3>
           <div className="grid2">
             <div><label>Tanggal mulai</label><input type="date" value={s.tglMulai} onChange={set('tglMulai')} />
-              <small className="hint">Tanggal berangkat di SPD.</small></div>
+              <small className="hint">Contoh: 07/07/2026 · Tanggal berangkat di SPD.</small></div>
             <div><label>Tanggal selesai</label><input type="date" value={s.tglSelesai} onChange={set('tglSelesai')} />
-              <small className="hint">Tanggal kembali di SPD dan tanggal tanda tangan.</small></div>
+              <small className="hint">Contoh: 10/07/2026 · Tanggal kembali di SPD dan tanggal tanda tangan.</small></div>
           </div>
           {s.tglMulai && s.tglSelesai && s.tglSelesai < s.tglMulai && <p className="err">Tanggal selesai lebih awal dari tanggal mulai.</p>}
           {(() => { const d = durasi(s.tglMulai, s.tglSelesai); const n = rows.filter((r) => r.ikut && d && r.hari !== d).length;
@@ -209,24 +209,24 @@ export default function Page() {
         <div className="grp">
           <h3>Penandatangan</h3>
           <div className="grid2">
-            <div><label>Pejabat Pembuat Komitmen — nama</label><input type="text" value={s.ppkNama} onChange={set('ppkNama')} /></div>
-            <div><label>NIP PPK</label><input type="text" value={s.ppkNip} onChange={set('ppkNip')} /></div>
-            <div><label>Bendahara Pengeluaran — nama</label><input type="text" value={s.bendaharaNama} onChange={set('bendaharaNama')} /></div>
-            <div><label>NIP Bendahara</label><input type="text" value={s.bendaharaNip} onChange={set('bendaharaNip')} /></div>
+            <div><label>Pejabat Pembuat Komitmen — nama</label><input type="text" value={s.ppkNama} onChange={set('ppkNama')} placeholder="Contoh: Nama lengkap PPK" /></div>
+            <div><label>NIP PPK</label><input type="text" value={s.ppkNip} onChange={set('ppkNip')} placeholder="Contoh: 198205262006041001" /></div>
+            <div><label>Bendahara Pengeluaran — nama</label><input type="text" value={s.bendaharaNama} onChange={set('bendaharaNama')} placeholder="Contoh: Nama lengkap Bendahara" /></div>
+            <div><label>NIP Bendahara</label><input type="text" value={s.bendaharaNip} onChange={set('bendaharaNip')} placeholder="Contoh: 199206072017121001" /></div>
           </div>
         </div>
 
         <div className="grp">
           <h3>Nominatif dan daftar hadir</h3>
           <div className="grid2">
-            <div><label>Nomor Surat Perintah</label><input type="text" value={s.suratPerintah} onChange={set('suratPerintah')} /></div>
-            <div><label>Nomor Surat Keputusan</label><input type="text" value={s.suratKeputusan} onChange={set('suratKeputusan')} /></div>
+            <div><label>Nomor Surat Perintah</label><input type="text" value={s.suratPerintah} onChange={set('suratPerintah')} placeholder="Contoh: SEK.3-KU.04.02-03" /></div>
+            <div><label>Nomor Surat Keputusan</label><input type="text" value={s.suratKeputusan} onChange={set('suratKeputusan')} placeholder="Contoh: SEK.3-06.KU.04.02" /></div>
             <div className="full"><label>Uraian kegiatan sesuai POK (satu baris = satu butir)</label>
-              <textarea rows={3} value={s.uraianPok} onChange={(e) => setS({ ...s, uraianPok: e.target.value })} /></div>
-            <div><label>Pelaksana Kegiatan di Nominatif — nama</label><input type="text" value={s.pelaksanaNama} onChange={set('pelaksanaNama')} /></div>
-            <div><label>NIP</label><input type="text" value={s.pelaksanaNip} onChange={set('pelaksanaNip')} /></div>
-            <div><label>Pelaksana Kegiatan di Daftar Hadir — nama</label><input type="text" value={s.hadirNama} onChange={set('hadirNama')} /></div>
-            <div><label>NIP</label><input type="text" value={s.hadirNip} onChange={set('hadirNip')} /></div>
+              <textarea rows={3} value={s.uraianPok} onChange={(e) => setS({ ...s, uraianPok: e.target.value })} placeholder={"Contoh:\nLayanan Perkantoran\nOperasional dan Pemeliharaan Kantor\nPengelola Keuangan dan BMN"} /></div>
+            <div><label>Pelaksana Kegiatan di Nominatif — nama</label><input type="text" value={s.pelaksanaNama} onChange={set('pelaksanaNama')} placeholder="Contoh: Nama pelaksana kegiatan" /></div>
+            <div><label>NIP</label><input type="text" value={s.pelaksanaNip} onChange={set('pelaksanaNip')} placeholder="Contoh: 198312032009011003" /></div>
+            <div><label>Pelaksana Kegiatan di Daftar Hadir — nama</label><input type="text" value={s.hadirNama} onChange={set('hadirNama')} placeholder="Contoh: Nama penanggung jawab daftar hadir" /></div>
+            <div><label>NIP</label><input type="text" value={s.hadirNip} onChange={set('hadirNip')} placeholder="Contoh: 197701152006041001" /></div>
             <div><label>Baris per halaman Daftar Hadir</label>
               <input type="number" min={5} max={30} value={s.hadirPerHalaman} onChange={(e) => setS({ ...s, hadirPerHalaman: +e.target.value })} />
               <small className="hint">Makin sedikit baris, makin tinggi kotak tanda tangan (15 ≈ 1,2 cm; 10 ≈ 1,9 cm).</small></div>
