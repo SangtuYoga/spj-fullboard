@@ -1,8 +1,8 @@
 import fs from 'fs';
 import { execSync } from 'child_process';
 import { Packer } from 'docx';
-import { buildNominatif, buildDaftarHadir } from '../lib/lembar.ts';
-import { DEFAULT_SETTINGS, type Rec } from '../lib/calc.ts';
+import { buildNominatif, buildDaftarHadir } from '../lib/lembar';
+import { DEFAULT_SETTINGS, type Rec } from '../lib/calc';
 const j = JSON.parse(execSync(`python3 -c "
 import openpyxl,json
 ws=openpyxl.load_workbook('/mnt/user-data/uploads/basis_rekon_1_2026.xlsx',data_only=True)['SPJ']
