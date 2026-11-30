@@ -36,6 +36,13 @@ function ymd(iso: string) {
   const [y, m, d] = iso.split('-').map(Number);
   return { y, m: m - 1, d, dow: new Date(Date.UTC(y, m - 1, d)).getUTCDay() };
 }
+/** Jumlah hari kegiatan (termasuk hari pertama dan terakhir); 0 bila tanggal belum valid */
+export function durasi(a: string, b: string) {
+  if (!a || !b) return 0;
+  const x = ymd(a), y = ymd(b);
+  const n = Math.round((Date.UTC(y.y, y.m, y.d) - Date.UTC(x.y, x.m, x.d)) / 86400000) + 1;
+  return n > 0 ? n : 0;
+}
 export const tglId = (iso: string) => { if (!iso) return ''; const t = ymd(iso); return `${t.d} ${BLN[t.m]} ${t.y}`; };
 export const tglHari = (iso: string) => (iso ? `${HARI[ymd(iso).dow]}, ${tglId(iso)}` : '');
 /** '7 – 10 Juli 2026', '30 Juni – 3 Juli 2026', atau lengkap bila beda tahun */
@@ -62,6 +69,7 @@ export function amounts(r: Rec) {
 export function values(r: Rec, s: Settings): Record<string, string> {
   const a = amounts(r);
   const t = terbilang(a.total);
+  const lama = durasi(s.tglMulai, s.tglSelesai) || r.hari;
   return {
     Nomor_SPD: r.nomorSpd, tgl_SP: r.tglSp, Nama_Pegawai: r.nama, NIP: r.nip || '-',
     Pangkat_dan_Gol: r.pangkat || '-', Jabatan: r.jabatan, Instansi: r.instansi, Tingkat_Biaya: r.tingkat,
@@ -71,6 +79,6 @@ export function values(r: Rec, s: Settings): Record<string, string> {
     Kegiatan: s.kegiatan, Akun: s.akun, Lokasi: s.lokasi,
     Rentang: rentang(s.tglMulai, s.tglSelesai), RentangH: rentang(s.tglMulai, s.tglSelesai, '-'),
     TglBerangkat: tglHari(s.tglMulai), TglKembali: tglHari(s.tglSelesai), TglSelesai: tglId(s.tglSelesai), TempatTtd: kota(s.lokasi),
-    Lama: `${r.hari} (${kata(r.hari)}) hari`,
+    Lama: `${lama} (${kata(lama)}) hari`,
   };
 }

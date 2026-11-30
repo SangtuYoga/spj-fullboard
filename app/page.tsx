@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import JSZip from 'jszip';
-import { DEFAULT_SETTINGS, kota, rentang, tglId, amounts, values, rp, type Kategori, type Rec, type Settings } from '@/lib/calc';
+import { DEFAULT_SETTINGS, durasi, kota, rentang, tglId, amounts, values, rp, type Kategori, type Rec, type Settings } from '@/lib/calc';
 import { loadTemplate, mergedDocx, singleDocx, type Tpl } from '@/lib/merge';
 
 type Row = Rec & { ikut: boolean };
@@ -164,7 +164,9 @@ export default function Page() {
           <div><label>Tanggal selesai (juga tanggal tanda tangan)</label><input type="date" value={s.tglSelesai} onChange={set('tglSelesai')} /></div>
         </div>
         {s.tglMulai && s.tglSelesai && s.tglSelesai < s.tglMulai && <p className="err">Tanggal selesai lebih awal dari tanggal mulai.</p>}
-        <p className="mut" style={{ marginTop: 0 }}>Tampil di dokumen: {rentang(s.tglMulai, s.tglSelesai)} di {s.lokasi}; tanda tangan dan “Dikeluarkan di” SPD: “{kota(s.lokasi)}, {tglId(s.tglSelesai)}”.</p>
+        <p className="mut" style={{ marginTop: 0 }}>Lama perjalanan di SPD: {durasi(s.tglMulai, s.tglSelesai)} hari. Tampil di dokumen: {rentang(s.tglMulai, s.tglSelesai)} di {s.lokasi}; tanda tangan dan “Dikeluarkan di” SPD: “{kota(s.lokasi)}, {tglId(s.tglSelesai)}”.</p>
+        {(() => { const d = durasi(s.tglMulai, s.tglSelesai); const n = rows.filter((r) => r.ikut && d && r.hari !== d).length;
+          return n > 0 ? <p className="err" style={{ marginTop: 0 }}>{n} pegawai terpilih punya kolom Hari ≠ {d}. SPD tetap menulis {d} hari; uang harian tetap dihitung dari kolom Hari.</p> : null; })()}
         <div className="grid">
           <div><label>Nama PPK</label><input type="text" value={s.ppkNama} onChange={set('ppkNama')} /></div>
           <div><label>NIP PPK</label><input type="text" value={s.ppkNip} onChange={set('ppkNip')} /></div>
