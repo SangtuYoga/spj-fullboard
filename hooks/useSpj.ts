@@ -1,0 +1,151 @@
+'use client';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { DEFAULT_SETTINGS, REQUIRED, REQUIRED_LEMBAR, durasi, missing, type Kategori, type Rec, type Settings } from '@/lib/calc';
+import { api } from '@/lib/api';
+import { EXT, baseName, save } from '@/lib/download';
+import type { Output } from '@/lib/generate';
+import { blankRow, toRec, toRow, type Row } from '@/lib/rows';
+import type { DatasetInfo, HistoryItem, Notice } from '@/lib/types';
+
+const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/** Seluruh state dan aksi aplikasi. Komponen UI hanya menampilkan dan memanggil aksi ini. */
+export function useSpj() {
+  const [rows, setRows] = useState<Row[]>([]);
+  const [fileName, setFileName] = useState('');
+  const [s, setS] = useState<Settings>(DEFAULT_SETTINGS);
+  const [dbOn, setDbOn] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState('');
+  const [hist, setHist] = useState<HistoryItem[]>([]);
+  const [sets, setSets] = useState<DatasetInfo[]>([]);
+  const [setId, setSetId] = useState<number | null>(null);
+  const [setName, setSetName] = useState('');
+  const [q, setQ] = useState('');
+
+  const ok = (text: string) => setNotice({ kind: 'ok', text });
+  const fail = (text: string) => setNotice({ kind: 'error', text });
+
+  /* ------------------------------------------------------------ muat awal */
+  const loadHist = useCallback(() => api<{ rows?: HistoryItem[] }>('/api/history').then((r) => setHist(r.data.rows ?? [])).catch(() => {}), []);
+  const loadSets = useCallback(() => api<{ rows?: DatasetInfo[] }>('/api/datasets').then((r) => setSets(r.data.rows ?? [])).catch(() => {}), []);
+  useEffect(() => {
+    loadSets();
+    loadHist();
+    api<{ settings: Settings; db: boolean }>('/api/settings').then((r) => { setS(r.data.settings); setDbOn(r.data.db); }).catch(() => {});
+  }, [loadSets, loadHist]);
+
+  /* ------------------------------------------------------------ turunan */
+  const sel = useMemo(() => rows.filter((r) => r.ikut), [rows]);
+  const selKanwil = useMemo(() => sel.filter((r) => r.kategori === 'kanwil'), [sel]);
+  const selPusat = useMemo(() => sel.filter((r) => r.kategori === 'pusat'), [sel]);
+  const noSpd = useMemo(() => rows.filter((r) => !r.nomorSpd).length, [rows]);
+  const missingReq = useMemo(() => missing(s, REQUIRED), [s]);
+  const missingLembar = useMemo(() => missing(s, REQUIRED_LEMBAR), [s]);
+  const lama = durasi(s.tglMulai, s.tglSelesai);
+  const hariBeda = useMemo(() => (lama ? sel.filter((r) => r.hari !== lama).length : 0), [sel, lama]);
+  const needle = q.trim().toLowerCase();
+  const shown = useMemo(
+    () => (needle ? rows.filter((r) => `${r.nama} ${r.nomorSpd} ${r.instansi}`.toLowerCase().includes(needle)) : rows),
+    [rows, needle],
+  );
+  const settingsDone = missingReq.length === 0;
+  const ready = sel.length > 0 && settingsDone;
+
+  /* ------------------------------------------------------------ data peserta */
+  const upload = useCallback(async (f: File) => {
+    if (!EXT.test(f.name)) { fail('Gunakan file Excel berformat .xlsx atau .xlsm.'); return; }
+    setBusy(true); setProgress('Membaca Excel…'); setNotice(null);
+    try {
+      const fd = new FormData(); fd.append('file', f);
+      const res = await fetch('/api/parse', { method: 'POST', body: fd });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || `Gagal membaca file (kode ${res.status})`);
+      setFileName(f.name); setSetId(null); setSetName(f.name.replace(EXT, ''));
+      setRows((d.records as Rec[]).map((r) => toRow(r)));
+      ok(`Terbaca ${d.records.length} baris dari sheet "${d.sheet}".`);
+    } catch (e) { fail(errText(e)); }
+    setBusy(false); setProgress('');
+  }, []);
+
+  const patchRow = useCallback((id: string, p: Partial<Row>) => setRows((rs) => rs.map((r) => (r.uid === id ? { ...r, ...p } : r))), []);
+  const deleteRow = useCallback((id: string) => setRows((rs) => rs.filter((r) => r.uid !== id)), []);
+  const addRow = useCallback(() => setRows((rs) => [...rs, blankRow(rs)]), []);
+  /** Centang / batalkan semua baris yang sedang tampil (sesuai pencarian) */
+  const setAll = (v: boolean) => {
+    const ids = new Set(shown.map((r) => r.uid));
+    setRows((rs) => rs.map((r) => (ids.has(r.uid) ? { ...r, ikut: v } : r)));
+  };
+
+  /* ------------------------------------------------------------ data tersimpan (database) */
+  async function saveData() {
+    const name = setName || fileName || 'Tanpa nama';
+    const r = await api<{ id: number }>('/api/datasets', setId ? 'PUT' : 'POST', { id: setId, name, rows: rows.map(toRec) });
+    if (!r.ok) return fail((r.data as { error?: string }).error || 'Gagal menyimpan');
+    setSetId(r.data.id); ok(`Data "${name}" tersimpan (${rows.length} baris).`); loadSets();
+  }
+  async function openData(id: number) {
+    const r = await api<{ id: number; name: string; data: (Rec & { ikut?: boolean })[] }>('/api/datasets?id=' + id);
+    if (!r.ok) return fail((r.data as { error?: string }).error || 'Gagal membuka data');
+    setRows(r.data.data.map(toRow)); setSetId(r.data.id); setSetName(r.data.name); setFileName(r.data.name);
+    ok(`Dibuka: "${r.data.name}" (${r.data.data.length} baris).`);
+    document.getElementById('periksa')?.scrollIntoView({ behavior: 'smooth' });
+  }
+  async function deleteData(id: number) {
+    if (!confirm('Hapus data tersimpan ini?')) return;
+    await api('/api/datasets?id=' + id, 'DELETE');
+    if (id === setId) setSetId(null);
+    loadSets();
+  }
+
+  /* ------------------------------------------------------------ pengaturan */
+  const update = useCallback(<K extends keyof Settings>(k: K, v: Settings[K]) => setS((p) => ({ ...p, [k]: v })), []);
+  async function saveSettings() {
+    const r = await api('/api/settings', 'PUT', s);
+    if (r.ok) ok('Pengaturan tersimpan di database.'); else fail('Pengaturan tidak tersimpan (DATABASE_URL belum diisi).');
+  }
+
+  /* ------------------------------------------------------------ cetak */
+  async function run(job: () => Promise<{ out: Output; done: string; log?: { kanwil: number; pusat: number } }>) {
+    setBusy(true); setNotice(null);
+    try {
+      const { out, done, log } = await job();
+      save(out.data, out.name);
+      ok(done);
+      if (log) api('/api/history', 'POST', { filename: fileName, total: log.kanwil + log.pusat, ...log }).then(loadHist).catch(() => {});
+    } catch (e) { fail('Gagal membuat dokumen: ' + errText(e)); }
+    setBusy(false); setProgress('');
+  }
+  // Modul pembuat dokumen dimuat saat dibutuhkan agar halaman cepat terbuka
+  const gen = () => import('@/lib/generate');
+
+  const printGabungan = (k: Kategori) => run(async () => {
+    const list = k === 'kanwil' ? selKanwil : selPusat;
+    const g = await gen();
+    const out = await g.gabungan(k, list, s, baseName(fileName), setProgress);
+    return { out, done: `Selesai: ${list.length} pegawai ${g.LABEL[k]}.`, log: { kanwil: k === 'kanwil' ? list.length : 0, pusat: k === 'pusat' ? list.length : 0 } };
+  });
+  const printPerPegawai = () => run(async () => {
+    const g = await gen();
+    const out = await g.perPegawai(sel, s, baseName(fileName), setProgress);
+    return { out, done: `Selesai: ${sel.length} dokumen.`, log: { kanwil: selKanwil.length, pusat: selPusat.length } };
+  });
+  const printLembar = (kind: 'nominatif' | 'hadir') => run(async () => {
+    const g = await gen();
+    setProgress(kind === 'nominatif' ? 'Menyusun Nominatif…' : 'Menyusun Daftar Hadir…');
+    const out = await g.lembar(kind, rows, s, baseName(fileName));
+    return { out, done: `Selesai: ${kind === 'nominatif' ? 'Nominatif' : 'Daftar Hadir'} untuk ${rows.length} peserta.` };
+  });
+
+  return {
+    // state
+    rows, fileName, s, dbOn, notice, busy, progress, hist, sets, setId, setName, q,
+    // turunan
+    sel, selKanwil, selPusat, noSpd, missingReq, missingLembar, lama, hariBeda, shown, settingsDone, ready,
+    // aksi
+    setQ, setSetName, setNotice, upload, patchRow, deleteRow, addRow, setAll,
+    saveData, openData, deleteData, update, saveSettings, printGabungan, printPerPegawai, printLembar,
+  };
+}
+export type Spj = ReturnType<typeof useSpj>;
