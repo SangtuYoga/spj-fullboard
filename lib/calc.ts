@@ -10,7 +10,7 @@ export const DEFAULT_SETTINGS: Settings = {
   bendaharaNama: 'TAUFIQ HIDAYAT', bendaharaNip: '199206072017121001',
   kegiatan: 'Rekonsiliasi dan Pemutakhiran Data Laporan Keuangan dan BMN Kementerian Hak Asasi Manusia Semester I Tahun Anggaran 2026 Tingkat Satuan Kerja',
   akun: '7868.EBA.994.002.O.524119',
-  tglMulai: '2026-07-07', tglSelesai: '2026-07-10', lokasi: 'Mercure Alam Sutera, Tangerang',
+  tglMulai: '2026-07-07', tglSelesai: '2026-07-10', lokasi: 'Mercure Alam Sutera, Tangerang'
 };
 
 const SAT = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
@@ -25,6 +25,8 @@ function sp(n: number): string {
   for (const [d, w] of u) if (n >= d) return sp(Math.floor(n / d)) + ' ' + w + (n % d ? ' ' + sp(n % d) : '');
   return '';
 }
+/** Kota dari lokasi kegiatan: "Mercure Alam Sutera, Tangerang" -> "Tangerang" (tanpa koma = seluruh teks) */
+export const kota = (lokasi: string) => lokasi.split(',').map((t) => t.trim()).filter(Boolean).pop() ?? '';
 export const kata = (n: number) => sp(n);
 
 const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -68,7 +70,7 @@ export function values(r: Rec, s: Settings): Record<string, string> {
     PPK_Nama: s.ppkNama, PPK_NIP: s.ppkNip, Bendahara_Nama: s.bendaharaNama, Bendahara_NIP: s.bendaharaNip,
     Kegiatan: s.kegiatan, Akun: s.akun, Lokasi: s.lokasi,
     Rentang: rentang(s.tglMulai, s.tglSelesai), RentangH: rentang(s.tglMulai, s.tglSelesai, '-'),
-    TglBerangkat: tglHari(s.tglMulai), TglKembali: tglHari(s.tglSelesai), TglSelesai: tglId(s.tglSelesai),
+    TglBerangkat: tglHari(s.tglMulai), TglKembali: tglHari(s.tglSelesai), TglSelesai: tglId(s.tglSelesai), TempatTtd: kota(s.lokasi),
     Lama: `${r.hari} (${kata(r.hari)}) hari`,
   };
 }

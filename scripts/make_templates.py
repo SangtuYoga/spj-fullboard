@@ -81,7 +81,17 @@ x = swap_all(x, 'Jumat, 10 Juli 2026', '{{TglKembali}}')
 x = swap_all(x, '4 (empat) hari', '{{Lama}}')
 x = swap_all(x, 'Mercure Alam Sutera, Tangerang', '{{Lokasi}}')
 x = swap_all(x, '10 Juli 2026', '{{TglSelesai}}')
+x = swap_all(x, 'Jakarta, {{TglSelesai}}', '{{TempatTtd}}, {{TglSelesai}}')
 x = swap_all(x, AKUN, '{{Akun}}')
+
+# "Dikeluarkan di : Jakarta" pada SPD -> kota yang sama dengan tanda tangan
+paras = list(re.finditer(r'<w:p\b[^>]*>.*?</w:p>', x, re.S))
+ptxt = lambda m: ''.join(re.findall(r'<w:t(?: [^>]*)?>([^<]*)</w:t>', m.group(0)))
+k = [i for i, m in enumerate(paras) if ptxt(m).strip() == 'Dikeluarkan di'][0]
+j = [i for i in range(k + 1, k + 5) if ptxt(paras[i]).strip() == 'Jakarta'][0]
+m = paras[j]
+x = x[:m.start()] + swap(m.group(0), 'Jakarta', '{{TempatTtd}}')[0] + x[m.end():]
+print('{{TempatTtd}} Dikeluarkan di: 1 paragraf')
 
 for a, b in lit.items():
     n = x.count(a)

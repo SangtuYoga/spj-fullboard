@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import JSZip from 'jszip';
-import { DEFAULT_SETTINGS, rentang, tglId, amounts, values, rp, type Kategori, type Rec, type Settings } from '@/lib/calc';
+import { DEFAULT_SETTINGS, kota, rentang, tglId, amounts, values, rp, type Kategori, type Rec, type Settings } from '@/lib/calc';
 import { loadTemplate, mergedDocx, singleDocx, type Tpl } from '@/lib/merge';
 
 type Row = Rec & { ikut: boolean };
@@ -159,12 +159,12 @@ export default function Page() {
           <div style={{ gridColumn: '1 / -1' }}><label>Nama kegiatan (muncul di Kwitansi, SPD, dan SPTJM setelah kata “Kegiatan”)</label>
             <input type="text" value={s.kegiatan} onChange={set('kegiatan')} /></div>
           <div><label>Akun pembayaran (M.A / Akun)</label><input type="text" value={s.akun} onChange={set('akun')} /></div>
-          <div><label>Lokasi kegiatan</label><input type="text" value={s.lokasi} onChange={set('lokasi')} /></div>
+          <div><label>Lokasi kegiatan (hotel, kota — kota diambil setelah koma terakhir)</label><input type="text" value={s.lokasi} onChange={set('lokasi')} /></div>
           <div><label>Tanggal mulai kegiatan</label><input type="date" value={s.tglMulai} onChange={set('tglMulai')} /></div>
           <div><label>Tanggal selesai (juga tanggal tanda tangan)</label><input type="date" value={s.tglSelesai} onChange={set('tglSelesai')} /></div>
         </div>
         {s.tglMulai && s.tglSelesai && s.tglSelesai < s.tglMulai && <p className="err">Tanggal selesai lebih awal dari tanggal mulai.</p>}
-        <p className="mut" style={{ marginTop: 0 }}>Tampil di dokumen: {rentang(s.tglMulai, s.tglSelesai)} di {s.lokasi}; tanda tangan “Jakarta, {tglId(s.tglSelesai)}”.</p>
+        <p className="mut" style={{ marginTop: 0 }}>Tampil di dokumen: {rentang(s.tglMulai, s.tglSelesai)} di {s.lokasi}; tanda tangan dan “Dikeluarkan di” SPD: “{kota(s.lokasi)}, {tglId(s.tglSelesai)}”.</p>
         <div className="grid">
           <div><label>Nama PPK</label><input type="text" value={s.ppkNama} onChange={set('ppkNama')} /></div>
           <div><label>NIP PPK</label><input type="text" value={s.ppkNip} onChange={set('ppkNip')} /></div>
