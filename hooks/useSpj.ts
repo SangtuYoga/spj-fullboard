@@ -1,5 +1,9 @@
 'use client';
+<<<<<<< HEAD
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+=======
+import { useCallback, useEffect, useMemo, useState } from 'react';
+>>>>>>> 1d32c33b6bce2f7029f311fa4655823a10edb146
 import { DEFAULT_SETTINGS, REQUIRED, REQUIRED_LEMBAR, durasi, missing, type Kategori, type Rec, type Settings } from '@/lib/calc';
 import { api } from '@/lib/api';
 import { EXT, baseName, save } from '@/lib/download';
@@ -7,8 +11,11 @@ import type { Output } from '@/lib/generate';
 import { blankRow, toRec, toRow, type Row } from '@/lib/rows';
 import type { DatasetInfo, HistoryItem, Notice } from '@/lib/types';
 
+<<<<<<< HEAD
 const XLSX_TYPE = { description: 'Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } };
 const hhmm = () => new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+=======
+>>>>>>> 1d32c33b6bce2f7029f311fa4655823a10edb146
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** Seluruh state dan aksi aplikasi. Komponen UI hanya menampilkan dan memanggil aksi ini. */
@@ -25,6 +32,7 @@ export function useSpj() {
   const [setId, setSetId] = useState<number | null>(null);
   const [setName, setSetName] = useState('');
   const [q, setQ] = useState('');
+<<<<<<< HEAD
   // Penyimpanan Excel: dirty = ada perubahan tabel yang belum tersimpan ke file Excel
   const [dirty, setDirty] = useState(false);
   const [savedAt, setSavedAt] = useState('');
@@ -33,6 +41,8 @@ export function useSpj() {
   const skipDirty = useRef(true); // lewati perubahan yang berasal dari unggah / buka data
   const [canAutosave, setCanAutosave] = useState(false); // diisi setelah mount agar tidak beda dengan hasil server
   useEffect(() => setCanAutosave('showSaveFilePicker' in window), []);
+=======
+>>>>>>> 1d32c33b6bce2f7029f311fa4655823a10edb146
 
   const ok = (text: string) => setNotice({ kind: 'ok', text });
   const fail = (text: string) => setNotice({ kind: 'error', text });
@@ -46,6 +56,7 @@ export function useSpj() {
     api<{ settings: Settings; db: boolean }>('/api/settings').then((r) => { setS(r.data.settings); setDbOn(r.data.db); }).catch(() => {});
   }, [loadSets, loadHist]);
 
+<<<<<<< HEAD
   // Tandai tabel berubah (kecuali saat data baru dimuat)
   useEffect(() => {
     if (skipDirty.current) { skipDirty.current = false; return; }
@@ -59,6 +70,8 @@ export function useSpj() {
     return () => window.removeEventListener('beforeunload', h);
   }, [dirty, rows.length]);
 
+=======
+>>>>>>> 1d32c33b6bce2f7029f311fa4655823a10edb146
   /* ------------------------------------------------------------ turunan */
   const sel = useMemo(() => rows.filter((r) => r.ikut), [rows]);
   const selKanwil = useMemo(() => sel.filter((r) => r.kategori === 'kanwil'), [sel]);
@@ -86,7 +99,10 @@ export function useSpj() {
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d.error || `Gagal membaca file (kode ${res.status})`);
       setFileName(f.name); setSetId(null); setSetName(f.name.replace(EXT, ''));
+<<<<<<< HEAD
       skipDirty.current = true; setDirty(false);
+=======
+>>>>>>> 1d32c33b6bce2f7029f311fa4655823a10edb146
       setRows((d.records as Rec[]).map((r) => toRow(r)));
       ok(`Terbaca ${d.records.length} baris dari sheet "${d.sheet}".`);
     } catch (e) { fail(errText(e)); }
@@ -112,7 +128,10 @@ export function useSpj() {
   async function openData(id: number) {
     const r = await api<{ id: number; name: string; data: (Rec & { ikut?: boolean })[] }>('/api/datasets?id=' + id);
     if (!r.ok) return fail((r.data as { error?: string }).error || 'Gagal membuka data');
+<<<<<<< HEAD
     skipDirty.current = true; setDirty(false);
+=======
+>>>>>>> 1d32c33b6bce2f7029f311fa4655823a10edb146
     setRows(r.data.data.map(toRow)); setSetId(r.data.id); setSetName(r.data.name); setFileName(r.data.name);
     ok(`Dibuka: "${r.data.name}" (${r.data.data.length} baris).`);
     document.getElementById('periksa')?.scrollIntoView({ behavior: 'smooth' });
@@ -124,6 +143,7 @@ export function useSpj() {
     loadSets();
   }
 
+<<<<<<< HEAD
   /* ------------------------------------------------------------ simpan ke Excel */
   /** Unduh data tabel saat ini sebagai file Excel (bisa diunggah lagi di langkah 1) */
   async function exportExcel() {
@@ -169,6 +189,10 @@ export function useSpj() {
     if (dbOn) await api('/api/settings', 'PUT', DEFAULT_SETTINGS);
     ok('Pengaturan dikosongkan.');
   }
+=======
+  /* ------------------------------------------------------------ pengaturan */
+  const update = useCallback(<K extends keyof Settings>(k: K, v: Settings[K]) => setS((p) => ({ ...p, [k]: v })), []);
+>>>>>>> 1d32c33b6bce2f7029f311fa4655823a10edb146
   async function saveSettings() {
     const r = await api('/api/settings', 'PUT', s);
     if (r.ok) ok('Pengaturan tersimpan di database.'); else fail('Pengaturan tidak tersimpan (DATABASE_URL belum diisi).');
@@ -208,12 +232,20 @@ export function useSpj() {
 
   return {
     // state
+<<<<<<< HEAD
     rows, fileName, s, dbOn, notice, busy, progress, hist, sets, setId, setName, q, dirty, savedAt, autoName, canAutosave,
+=======
+    rows, fileName, s, dbOn, notice, busy, progress, hist, sets, setId, setName, q,
+>>>>>>> 1d32c33b6bce2f7029f311fa4655823a10edb146
     // turunan
     sel, selKanwil, selPusat, noSpd, missingReq, missingLembar, lama, hariBeda, shown, settingsDone, ready,
     // aksi
     setQ, setSetName, setNotice, upload, patchRow, deleteRow, addRow, setAll,
+<<<<<<< HEAD
     saveData, openData, deleteData, update, saveSettings, clearSettings, exportExcel, enableAutosave, disableAutosave, printGabungan, printPerPegawai, printLembar,
+=======
+    saveData, openData, deleteData, update, saveSettings, printGabungan, printPerPegawai, printLembar,
+>>>>>>> 1d32c33b6bce2f7029f311fa4655823a10edb146
   };
 }
 export type Spj = ReturnType<typeof useSpj>;

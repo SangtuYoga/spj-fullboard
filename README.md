@@ -4,9 +4,14 @@ Unggah `basis_rekon.xlsx` (sheet **SPJ**) → cetak Kwitansi, Daftar Pengeluaran
 
 ## Alur pakai (4 langkah, sesuai menu samping)
 1. **Unggah data** – seret file Excel, atau buka data tersimpan. Template Excel tersedia di halaman.
+<<<<<<< HEAD
 2. **Pengaturan dokumen** – isian berlabel *wajib* dipakai di semua dokumen. Bagian Nominatif/Daftar Hadir opsional. Tombol **Kosongkan pengaturan** mengembalikan semua isian ke kosong.
 3. **Periksa & cetak** – cek daftar kesiapan, koreksi data di tabel (baris kuning = perlu dicek), centang peserta, unduh dokumen.
    Perubahan tabel bisa disimpan kembali ke Excel (**Simpan ke Excel**, file bisa diunggah lagi, status centang ikut tersimpan di kolom W). Di Chrome/Edge tersedia **Autosimpan ke file…**: pilih file sekali, perubahan berikutnya ditulis otomatis.
+=======
+2. **Pengaturan dokumen** – isian berlabel *wajib* dipakai di semua dokumen. Bagian Nominatif/Daftar Hadir opsional.
+3. **Periksa & cetak** – cek daftar kesiapan, koreksi data di tabel (baris kuning = perlu dicek), centang peserta, unduh dokumen.
+>>>>>>> 1d32c33b6bce2f7029f311fa4655823a10edb146
 4. **Riwayat cetak** – 10 pembuatan dokumen terakhir (butuh database).
 
 ## Struktur proyek
@@ -28,7 +33,10 @@ lib/
   rows.ts             Tipe baris tabel + validasi baris
   merge.ts            Isi template Word ({{penanda}}) dan gabungkan
   generate.ts         Pembuat dokumen (dimuat saat tombol cetak ditekan)
+<<<<<<< HEAD
   exportXlsx.ts       Ekspor tabel ke Excel (format sama dengan template impor)
+=======
+>>>>>>> 1d32c33b6bce2f7029f311fa4655823a10edb146
   lembar.ts           Nominatif & Daftar Hadir (library docx)
   db.ts, api.ts, download.ts, types.ts
 public/templates/     pusat.docx, kanwil.docx, template_import_spj.xlsx

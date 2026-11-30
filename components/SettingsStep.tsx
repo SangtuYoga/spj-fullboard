@@ -102,7 +102,10 @@ export function SettingsStep({ x }: { x: Spj }) {
 
       <div className="row save-row">
         <button className="ghost" onClick={x.saveSettings} disabled={!x.dbOn}>Simpan pengaturan ke database</button>
+<<<<<<< HEAD
         <button className="ghost danger" onClick={x.clearSettings}>Kosongkan pengaturan</button>
+=======
+>>>>>>> 1d32c33b6bce2f7029f311fa4655823a10edb146
         <span className="mut">{x.dbOn ? 'Terhubung ke Neon.' : 'Database belum terhubung (opsional) — isian tetap dipakai selama halaman ini terbuka.'}</span>
       </div>
     </section>

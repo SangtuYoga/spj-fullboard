@@ -35,6 +35,7 @@ export function DataStep({ x }: { x: Spj }) {
         <button className="ghost sm" onClick={() => x.setAll(false)}>Batalkan pilihan</button>
         <button className="soft sm" onClick={x.addRow}>＋ Tambah peserta</button>
       </div>
+<<<<<<< HEAD
       <div className={'xlsx-bar' + (x.dirty ? ' dirty' : '')}>
         <span className="grow">
           {x.dirty ? <><b>● Ada perubahan yang belum disimpan ke Excel</b>{x.autoName && ' — autosimpan menulis sebentar lagi…'}</>
@@ -45,6 +46,8 @@ export function DataStep({ x }: { x: Spj }) {
           ? <button className="ghost" onClick={x.disableAutosave}>Matikan autosimpan</button>
           : <button className="soft" onClick={x.enableAutosave} disabled={x.busy} title="Pilih file Excel sekali; perubahan berikutnya tersimpan otomatis">Autosimpan ke file…</button>)}
       </div>
+=======
+>>>>>>> 1d32c33b6bce2f7029f311fa4655823a10edb146
       <div className="save-bar">
         <span className="grow"><strong>{x.shown.length}</strong> dari {x.rows.length} baris ditampilkan · semua kolom bisa diedit langsung</span>
         <input type="text" placeholder="Nama data" value={x.setName} onChange={(e) => x.setSetName(e.target.value)} aria-label="Nama data" />
