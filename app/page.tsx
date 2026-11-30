@@ -1,4 +1,5 @@
 'use client';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { DataStep } from '@/components/DataStep';
 import { HistoryStep } from '@/components/HistoryStep';
 import { SettingsStep } from '@/components/SettingsStep';
@@ -35,6 +36,7 @@ export default function Page() {
 
         <footer className="app-footer">SPJ Fullboard</footer>
       </div>
+      <ConfirmDialog dialog={x.dialog} onClose={() => x.setDialog(null)} />
       <Toast notice={x.notice} busy={x.busy} progress={x.progress} onClose={() => x.setNotice(null)} />
     </main>
   );

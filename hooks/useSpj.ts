@@ -5,7 +5,7 @@ import { api } from '@/lib/api';
 import { EXT, baseName, save } from '@/lib/download';
 import type { Output } from '@/lib/generate';
 import { blankRow, toRec, toRow, type Row } from '@/lib/rows';
-import type { DatasetInfo, HistoryItem, Notice } from '@/lib/types';
+import type { Confirm, DatasetInfo, HistoryItem, Notice } from '@/lib/types';
 
 const XLSX_TYPE = { description: 'Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } };
 const hhmm = () => new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
@@ -18,6 +18,7 @@ export function useSpj() {
   const [s, setS] = useState<Settings>(DEFAULT_SETTINGS);
   const [dbOn, setDbOn] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [dialog, setDialog] = useState<Confirm | null>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState('');
   const [hist, setHist] = useState<HistoryItem[]>([]);
@@ -117,11 +118,20 @@ export function useSpj() {
     ok(`Dibuka: "${r.data.name}" (${r.data.data.length} baris).`);
     document.getElementById('periksa')?.scrollIntoView({ behavior: 'smooth' });
   }
-  async function deleteData(id: number) {
-    if (!confirm('Hapus data tersimpan ini?')) return;
-    await api('/api/datasets?id=' + id, 'DELETE');
-    if (id === setId) setSetId(null);
-    loadSets();
+  function deleteData(id: number) {
+    const name = sets.find((d) => d.id === id)?.name;
+    setDialog({
+      title: 'Hapus data tersimpan?',
+      text: `${name ? `“${name}” ` : 'Data ini '}akan dihapus dari database dan tidak bisa dikembalikan.`,
+      okLabel: 'Hapus', danger: true,
+      onOk: async () => {
+        const r = await api('/api/datasets?id=' + id, 'DELETE');
+        if (!r.ok) return fail('Data tidak berhasil dihapus.');
+        if (id === setId) setSetId(null);
+        ok('Data tersimpan dihapus.');
+        loadSets();
+      },
+    });
   }
 
   /* ------------------------------------------------------------ simpan ke Excel */
@@ -163,11 +173,20 @@ export function useSpj() {
   /* ------------------------------------------------------------ pengaturan */
   const update = useCallback(<K extends keyof Settings>(k: K, v: Settings[K]) => setS((p) => ({ ...p, [k]: v })), []);
   /** Kosongkan semua isian pengaturan (juga di database bila terhubung) */
-  async function clearSettings() {
-    if (!confirm('Kosongkan semua isian pengaturan?' + (dbOn ? ' Pengaturan yang tersimpan di database juga akan dikosongkan.' : ''))) return;
-    setS(DEFAULT_SETTINGS);
-    if (dbOn) await api('/api/settings', 'PUT', DEFAULT_SETTINGS);
-    ok('Pengaturan dikosongkan.');
+  function clearSettings() {
+    setDialog({
+      title: 'Kosongkan pengaturan?',
+      text: 'Semua isian pengaturan dokumen akan dikosongkan.' + (dbOn ? ' Pengaturan yang tersimpan di database juga ikut dikosongkan.' : ''),
+      okLabel: 'Kosongkan', danger: true,
+      onOk: async () => {
+        setS(DEFAULT_SETTINGS);
+        if (dbOn) {
+          const r = await api('/api/settings', 'PUT', DEFAULT_SETTINGS);
+          if (!r.ok) return fail('Isian dikosongkan, tetapi pengaturan di database gagal dikosongkan.');
+        }
+        ok('Pengaturan dikosongkan.');
+      },
+    });
   }
   async function saveSettings() {
     const r = await api('/api/settings', 'PUT', s);
@@ -208,11 +227,11 @@ export function useSpj() {
 
   return {
     // state
-    rows, fileName, s, dbOn, notice, busy, progress, hist, sets, setId, setName, q, dirty, savedAt, autoName, canAutosave,
+    rows, fileName, s, dbOn, notice, dialog, busy, progress, hist, sets, setId, setName, q, dirty, savedAt, autoName, canAutosave,
     // turunan
     sel, selKanwil, selPusat, noSpd, missingReq, missingLembar, lama, hariBeda, shown, settingsDone, ready,
     // aksi
-    setQ, setSetName, setNotice, upload, patchRow, deleteRow, addRow, setAll,
+    setQ, setSetName, setNotice, setDialog, upload, patchRow, deleteRow, addRow, setAll,
     saveData, openData, deleteData, update, saveSettings, clearSettings, exportExcel, enableAutosave, disableAutosave, printGabungan, printPerPegawai, printLembar,
   };
 }

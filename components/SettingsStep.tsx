@@ -4,10 +4,10 @@ import { kota, rentang, tglId, type Settings } from '@/lib/calc';
 import type { Spj } from '@/hooks/useSpj';
 import { StepHeading } from './StepHeading';
 
-interface FieldProps { label: string; hint?: string; required?: boolean; empty?: boolean; full?: boolean; children: ReactNode }
-function Field({ label, hint, required, empty, full, children }: FieldProps) {
+interface FieldProps { label: string; hint?: string; required?: boolean; empty?: boolean; invalid?: boolean; full?: boolean; children: ReactNode }
+function Field({ label, hint, required, empty, invalid, full, children }: FieldProps) {
   return (
-    <div className={'field' + (full ? ' full' : '') + (required && empty ? ' missing' : '')}>
+    <div className={'field' + (full ? ' full' : '') + (required && empty ? ' missing' : '') + (invalid ? ' invalid' : '')}>
       <label>{label}{required && <em className="req">wajib</em>}{children}</label>
       {hint && <small className="hint">{hint}</small>}
     </div>
@@ -17,11 +17,19 @@ function Field({ label, hint, required, empty, full, children }: FieldProps) {
 export function SettingsStep({ x }: { x: Spj }) {
   const { s, update } = x;
   // Pembantu: props umum sebuah input teks yang terhubung ke pengaturan
+  // Spasi di awal/akhir dibuang saat kolom ditinggalkan
   const txt = (k: keyof Settings) => ({
-    type: 'text' as const, value: String(s[k]), onChange: (e: React.ChangeEvent<HTMLInputElement>) => update(k, e.target.value as never),
+    type: 'text' as const, autoComplete: 'off', value: String(s[k]),
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => update(k, e.target.value as never),
+    onBlur: (e: React.FocusEvent<HTMLInputElement>) => { const v = e.target.value.trim(); if (v !== e.target.value) update(k, v as never); },
+  });
+  // NIP: hanya angka (spasi dan tanda baca dibuang)
+  const nip = (k: keyof Settings) => ({
+    ...txt(k), inputMode: 'numeric' as const, maxLength: 18,
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => update(k, e.target.value.replace(/\D/g, '') as never),
   });
   const gone = (k: keyof Settings) => !String(s[k]).trim();
-  const dateErr = s.tglMulai && s.tglSelesai && s.tglSelesai < s.tglMulai;
+  const dateErr = !!s.tglMulai && !!s.tglSelesai && s.tglSelesai < s.tglMulai;
 
   return (
     <section className="card" id="pengaturan">
@@ -51,10 +59,10 @@ export function SettingsStep({ x }: { x: Spj }) {
         <h3>Waktu</h3>
         <div className="grid2">
           <Field required empty={gone('tglMulai')} label="Tanggal mulai" hint="Tanggal berangkat di SPD.">
-            <input type="date" value={s.tglMulai} onChange={(e) => update('tglMulai', e.target.value)} />
+            <input type="date" max={s.tglSelesai || undefined} value={s.tglMulai} onChange={(e) => update('tglMulai', e.target.value)} />
           </Field>
-          <Field required empty={gone('tglSelesai')} label="Tanggal selesai" hint="Tanggal kembali di SPD dan tanggal tanda tangan.">
-            <input type="date" value={s.tglSelesai} onChange={(e) => update('tglSelesai', e.target.value)} />
+          <Field required empty={gone('tglSelesai')} invalid={dateErr} label="Tanggal selesai" hint="Tanggal kembali di SPD dan tanggal tanda tangan.">
+            <input type="date" min={s.tglMulai || undefined} value={s.tglSelesai} onChange={(e) => update('tglSelesai', e.target.value)} />
           </Field>
         </div>
         {dateErr && <p className="inline-warn">Tanggal selesai lebih awal dari tanggal mulai.</p>}
@@ -64,9 +72,9 @@ export function SettingsStep({ x }: { x: Spj }) {
         <h3>Penandatangan</h3>
         <div className="grid2">
           <Field required empty={gone('ppkNama')} label="Pejabat Pembuat Komitmen (PPK) — nama"><input {...txt('ppkNama')} placeholder="Nama lengkap PPK" /></Field>
-          <Field required empty={gone('ppkNip')} label="NIP PPK"><input {...txt('ppkNip')} placeholder="Contoh: 198205262006041001" /></Field>
+          <Field required empty={gone('ppkNip')} label="NIP PPK"><input {...nip('ppkNip')} placeholder="Contoh: 198205262006041001" /></Field>
           <Field required empty={gone('bendaharaNama')} label="Bendahara Pengeluaran — nama"><input {...txt('bendaharaNama')} placeholder="Nama lengkap Bendahara" /></Field>
-          <Field required empty={gone('bendaharaNip')} label="NIP Bendahara"><input {...txt('bendaharaNip')} placeholder="Contoh: 199206072017121001" /></Field>
+          <Field required empty={gone('bendaharaNip')} label="NIP Bendahara"><input {...nip('bendaharaNip')} placeholder="Contoh: 199206072017121001" /></Field>
         </div>
       </div>
 
@@ -83,11 +91,13 @@ export function SettingsStep({ x }: { x: Spj }) {
               placeholder={'Contoh:\nLayanan Perkantoran\nOperasional dan Pemeliharaan Kantor\nPengelola Keuangan dan BMN'} />
           </Field>
           <Field label="Pelaksana Kegiatan (Nominatif) — nama"><input {...txt('pelaksanaNama')} placeholder="Nama pelaksana kegiatan" /></Field>
-          <Field label="NIP"><input {...txt('pelaksanaNip')} placeholder="Contoh: 198312032009011003" /></Field>
+          <Field label="NIP Pelaksana (Nominatif)"><input {...nip('pelaksanaNip')} placeholder="Contoh: 198312032009011003" /></Field>
           <Field label="Pelaksana Kegiatan (Daftar Hadir) — nama"><input {...txt('hadirNama')} placeholder="Nama penanggung jawab daftar hadir" /></Field>
-          <Field label="NIP"><input {...txt('hadirNip')} placeholder="Contoh: 197701152006041001" /></Field>
+          <Field label="NIP Pelaksana (Daftar Hadir)"><input {...nip('hadirNip')} placeholder="Contoh: 197701152006041001" /></Field>
           <Field label="Baris per halaman Daftar Hadir" hint="Makin sedikit baris, makin tinggi kotak tanda tangan (15 ≈ 1,2 cm; 10 ≈ 1,9 cm).">
-            <input type="number" min={5} max={30} value={s.hadirPerHalaman} onChange={(e) => update('hadirPerHalaman', +e.target.value)} />
+            <input type="number" inputMode="numeric" min={5} max={30} value={s.hadirPerHalaman || ''}
+              onChange={(e) => update('hadirPerHalaman', Math.round(+e.target.value) || 0)}
+              onBlur={(e) => update('hadirPerHalaman', Math.min(30, Math.max(5, Math.round(+e.target.value) || 15)))} />
           </Field>
         </div>
       </details>

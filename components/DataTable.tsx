@@ -7,6 +7,10 @@ type Patch = (uid: string, p: Partial<Row>) => void;
 type Keys<T> = { [K in keyof Rec]: Rec[K] extends T ? K : never }[keyof Rec];
 type TextKey = Exclude<Keys<string>, 'kategori'>;
 type NumKey = Keys<number>;
+const LABEL: Record<string, string> = {
+  nomorSpd: 'Nomor SPD', nip: 'NIP', pangkat: 'Pangkat/Gol', jabatan: 'Jabatan', instansi: 'Instansi', tingkat: 'Tingkat', tglSp: 'Tanggal SP',
+  hari: 'Jumlah hari', uhPerHari: 'Uang harian per hari', jmlTransport: 'Jumlah transport', transportPerHari: 'Transport per hari',
+};
 
 /**
  * Satu baris tabel. Dibungkus memo: saat mengetik di satu baris, baris lain tidak digambar ulang
@@ -15,19 +19,21 @@ type NumKey = Keys<number>;
 const RowView = memo(function RowView({ r, onPatch, onDelete }: { r: Row; onPatch: Patch; onDelete: (uid: string) => void }) {
   const problems = issues(r);
   const t = (k: TextKey, w: number) => (
-    <td><input className="cell" style={{ width: w }} aria-label={k} value={r[k]} onChange={(e) => onPatch(r.uid, { [k]: e.target.value })} /></td>
+    <td><input className="cell" style={{ width: w }} aria-label={LABEL[k]} autoComplete="off" value={r[k]} onChange={(e) => onPatch(r.uid, { [k]: e.target.value })}
+      onBlur={(e) => { const v = e.target.value.trim(); if (v !== r[k]) onPatch(r.uid, { [k]: v }); }} /></td>
   );
   const n = (k: NumKey, w: number) => (
-    <td><input className="cell r" type="number" style={{ width: w }} aria-label={k} value={r[k]} onChange={(e) => onPatch(r.uid, { [k]: +e.target.value })} /></td>
+    <td><input className="cell r" type="number" inputMode="numeric" min={0} style={{ width: w }} aria-label={LABEL[k]} value={r[k]} onFocus={(e) => e.target.select()} onChange={(e) => onPatch(r.uid, { [k]: Math.max(0, +e.target.value || 0) })} /></td>
   );
   return (
     <tr className={(r.ikut ? '' : 'off ') + (problems.length ? 'warn' : '')}>
       <td className="stick c-chk"><input type="checkbox" aria-label={`Ikut cetak: ${r.nama}`} checked={r.ikut} onChange={(e) => onPatch(r.uid, { ikut: e.target.checked })} /></td>
-      <td className="stick c-no"><input className="cell r" type="number" style={{ width: 52 }} aria-label="No" value={r.no} onChange={(e) => onPatch(r.uid, { no: +e.target.value })} /></td>
-      <td className="stick c-nama"><input className="cell" style={{ width: 210 }} aria-label="Nama" value={r.nama} onChange={(e) => onPatch(r.uid, { nama: e.target.value })} /></td>
+      <td className="stick c-no"><input className="cell r" type="number" inputMode="numeric" min={1} style={{ width: 52 }} aria-label="No" value={r.no} onFocus={(e) => e.target.select()} onChange={(e) => onPatch(r.uid, { no: Math.max(0, Math.round(+e.target.value) || 0) })} /></td>
+      <td className="stick c-nama"><input className="cell" style={{ width: 210 }} aria-label="Nama" autoComplete="off" value={r.nama} onChange={(e) => onPatch(r.uid, { nama: e.target.value })}
+        onBlur={(e) => { const v = e.target.value.trim(); if (v !== r.nama) onPatch(r.uid, { nama: v }); }} /></td>
       {t('nomorSpd', 180)}{t('nip', 160)}{t('pangkat', 180)}{t('jabatan', 220)}{t('instansi', 170)}{t('tingkat', 44)}{t('tglSp', 110)}
       <td>
-        <select value={r.kategori} onChange={(e) => onPatch(r.uid, { kategori: e.target.value as Kategori })}>
+        <select aria-label="Jenis" value={r.kategori} onChange={(e) => onPatch(r.uid, { kategori: e.target.value as Kategori })}>
           <option value="kanwil">Kanwil</option><option value="pusat">Pusat</option>
         </select>
       </td>
