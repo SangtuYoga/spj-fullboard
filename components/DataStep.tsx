@@ -1,5 +1,6 @@
 'use client';
 import type { Spj } from '@/hooks/useSpj';
+import { jump } from '@/lib/jump';
 import { DataTable } from './DataTable';
 import { OutputPanel } from './OutputPanel';
 import { Readiness } from './Readiness';
@@ -10,7 +11,7 @@ export function DataStep({ x }: { x: Spj }) {
     return (
       <section className="card" id="periksa">
         <StepHeading no="03" title="Periksa data lalu cetak" desc="Validasi peserta, pilih data yang akan diproses, lalu unduh dokumen SPJ." />
-        <div className="empty"><strong>Belum ada data peserta</strong><span>Unggah file Excel di langkah 1, atau buka data tersimpan.</span><a className="btn ghost" href="#unggah">Ke langkah 1</a></div>
+        <div className="empty"><strong>Belum ada data peserta</strong><span>Unggah file Excel di langkah 1, atau buka data tersimpan.</span><a className="btn ghost" href="#unggah" onClick={(e) => jump(e, 'unggah')}>Ke langkah 1</a></div>
       </section>
     );
   }

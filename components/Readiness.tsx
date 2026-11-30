@@ -1,4 +1,5 @@
 import type { Spj } from '@/hooks/useSpj';
+import { jump } from '@/lib/jump';
 
 type Level = 'ok' | 'warn' | 'bad';
 const ICON: Record<Level, string> = { ok: '✓', warn: '!', bad: '✕' };
@@ -24,7 +25,7 @@ export function Readiness({ x }: { x: Spj }) {
       {items.map((it, i) => (
         <li key={i} className={it.level}>
           <span className="ico" aria-hidden>{ICON[it.level]}</span>
-          <span>{it.text}{it.link && <> · <a className="link" href={it.link}>Lengkapi</a></>}</span>
+          <span>{it.text}{it.link && <> · <a className="link" href={it.link} onClick={(e) => jump(e, it.link!.slice(1))}>Lengkapi</a></>}</span>
         </li>
       ))}
     </ul>
