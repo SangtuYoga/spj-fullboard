@@ -7,9 +7,17 @@ import { Sidebar, type Step } from '@/components/Sidebar';
 import { Toast } from '@/components/Toast';
 import { UploadStep } from '@/components/UploadStep';
 import { useSpj } from '@/hooks/useSpj';
+import { useEffect } from 'react';
 
 export default function Page() {
   const x = useSpj();
+
+  // Bersihkan hash lama dari URL saat aplikasi dibuka.
+  useEffect(() => {
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, []);
   const steps: Step[] = [
     { id: 'unggah', no: '01', label: 'Unggah data', state: x.rows.length ? 'done' : 'todo' },
     { id: 'pengaturan', no: '02', label: 'Pengaturan dokumen', state: x.settingsDone ? 'done' : 'todo' },

@@ -32,9 +32,9 @@ export function Sidebar({ steps }: { steps: Step[] }) {
       <div className="nav-label">LANGKAH KERJA</div>
       <nav className="side-nav" aria-label="Langkah kerja">
         {steps.map((st) => (
-          <a key={st.id} href={`#${st.id}`} onClick={(e) => { jump(e, st.id); setActive(st.id); }} className={[active === st.id ? 'active' : '', st.state].join(' ')} aria-current={active === st.id ? 'step' : undefined}>
+          <button type="button" key={st.id} onClick={(e) => { jump(e, st.id); setActive(st.id); }} className={[active === st.id ? 'active' : '', st.state].join(' ')} aria-current={active === st.id ? 'step' : undefined}>
             <span className="nav-no">{st.state === 'done' ? '✓' : st.no}</span>{st.label}
-          </a>
+          </button>
         ))}
       </nav>
     </aside>
