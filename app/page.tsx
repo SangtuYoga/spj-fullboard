@@ -143,6 +143,7 @@ export default function Page() {
           {fileName || 'Klik atau seret file basis_rekon (.xlsx atau .xlsm) ke sini'}
           <input type="file" accept=".xlsx,.xlsm" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
         </label>
+        <p className="mut" style={{ marginBottom: 0 }}>Belum punya format? <a className="btn ghost" href="/templates/template_import_spj.xlsx" download="template_import_spj.xlsx">Unduh template Excel</a> berisi kolom yang dibaca, contoh baris, dan petunjuk pengisian.</p>
         {err && <p className="err">{err}</p>}
         {!err && msg && <p className="mut">{msg}</p>}
         {sets.length > 0 && (<>
@@ -154,25 +155,52 @@ export default function Page() {
       </section>
 
       <section className="card">
-        <h2>2. Kegiatan, akun, dan pejabat penandatangan</h2>
-        <div className="grid" style={{ marginBottom: 12 }}>
-          <div style={{ gridColumn: '1 / -1' }}><label>Nama kegiatan (muncul di Kwitansi, SPD, dan SPTJM setelah kata “Kegiatan”)</label>
-            <input type="text" value={s.kegiatan} onChange={set('kegiatan')} /></div>
-          <div><label>Akun pembayaran (M.A / Akun)</label><input type="text" value={s.akun} onChange={set('akun')} /></div>
-          <div><label>Lokasi kegiatan (hotel, kota — kota diambil setelah koma terakhir)</label><input type="text" value={s.lokasi} onChange={set('lokasi')} /></div>
-          <div><label>Tanggal mulai kegiatan</label><input type="date" value={s.tglMulai} onChange={set('tglMulai')} /></div>
-          <div><label>Tanggal selesai (juga tanggal tanda tangan)</label><input type="date" value={s.tglSelesai} onChange={set('tglSelesai')} /></div>
+        <h2>2. Pengaturan dokumen</h2>
+
+        <div className="grp">
+          <h3>Kegiatan</h3>
+          <div className="grid2">
+            <div className="full"><label>Nama kegiatan</label>
+              <input type="text" value={s.kegiatan} onChange={set('kegiatan')} />
+              <small className="hint">Muncul di Kwitansi, SPD, dan SPTJM setelah kata “Kegiatan”.</small></div>
+            <div><label>Lokasi kegiatan</label>
+              <input type="text" value={s.lokasi} onChange={set('lokasi')} placeholder="Nama hotel, Kota" />
+              <small className="hint">Format “nama tempat, kota”. Kota (setelah koma terakhir) dipakai untuk tanda tangan.</small></div>
+            <div><label>Akun pembayaran (M.A / Akun)</label>
+              <input type="text" value={s.akun} onChange={set('akun')} /></div>
+          </div>
         </div>
-        {s.tglMulai && s.tglSelesai && s.tglSelesai < s.tglMulai && <p className="err">Tanggal selesai lebih awal dari tanggal mulai.</p>}
-        <p className="mut" style={{ marginTop: 0 }}>Lama perjalanan di SPD: {durasi(s.tglMulai, s.tglSelesai)} hari. Tampil di dokumen: {rentang(s.tglMulai, s.tglSelesai)} di {s.lokasi}; tanda tangan dan “Dikeluarkan di” SPD: “{kota(s.lokasi)}, {tglId(s.tglSelesai)}”.</p>
-        {(() => { const d = durasi(s.tglMulai, s.tglSelesai); const n = rows.filter((r) => r.ikut && d && r.hari !== d).length;
-          return n > 0 ? <p className="err" style={{ marginTop: 0 }}>{n} pegawai terpilih punya kolom Hari ≠ {d}. SPD tetap menulis {d} hari; uang harian tetap dihitung dari kolom Hari.</p> : null; })()}
-        <div className="grid">
-          <div><label>Nama PPK</label><input type="text" value={s.ppkNama} onChange={set('ppkNama')} /></div>
-          <div><label>NIP PPK</label><input type="text" value={s.ppkNip} onChange={set('ppkNip')} /></div>
-          <div><label>Nama Bendahara Pengeluaran</label><input type="text" value={s.bendaharaNama} onChange={set('bendaharaNama')} /></div>
-          <div><label>NIP Bendahara</label><input type="text" value={s.bendaharaNip} onChange={set('bendaharaNip')} /></div>
+
+        <div className="grp">
+          <h3>Waktu</h3>
+          <div className="grid2">
+            <div><label>Tanggal mulai</label><input type="date" value={s.tglMulai} onChange={set('tglMulai')} />
+              <small className="hint">Tanggal berangkat di SPD.</small></div>
+            <div><label>Tanggal selesai</label><input type="date" value={s.tglSelesai} onChange={set('tglSelesai')} />
+              <small className="hint">Tanggal kembali di SPD dan tanggal tanda tangan.</small></div>
+          </div>
+          {s.tglMulai && s.tglSelesai && s.tglSelesai < s.tglMulai && <p className="err">Tanggal selesai lebih awal dari tanggal mulai.</p>}
+          {(() => { const d = durasi(s.tglMulai, s.tglSelesai); const n = rows.filter((r) => r.ikut && d && r.hari !== d).length;
+            return n > 0 ? <p className="err">{n} pegawai terpilih punya kolom Hari ≠ {d}. SPD tetap menulis {d} hari; uang harian tetap dihitung dari kolom Hari.</p> : null; })()}
         </div>
+
+        <div className="grp">
+          <h3>Penandatangan</h3>
+          <div className="grid2">
+            <div><label>Pejabat Pembuat Komitmen — nama</label><input type="text" value={s.ppkNama} onChange={set('ppkNama')} /></div>
+            <div><label>NIP PPK</label><input type="text" value={s.ppkNip} onChange={set('ppkNip')} /></div>
+            <div><label>Bendahara Pengeluaran — nama</label><input type="text" value={s.bendaharaNama} onChange={set('bendaharaNama')} /></div>
+            <div><label>NIP Bendahara</label><input type="text" value={s.bendaharaNip} onChange={set('bendaharaNip')} /></div>
+          </div>
+        </div>
+
+        <div className="preview">
+          <b>Contoh di dokumen</b>
+          <div>Kegiatan {s.kegiatan}</div>
+          <div>pada tanggal {rentang(s.tglMulai, s.tglSelesai)} di {s.lokasi} · lama {durasi(s.tglMulai, s.tglSelesai)} hari</div>
+          <div>Tanda tangan dan “Dikeluarkan di”: {kota(s.lokasi)}, {tglId(s.tglSelesai)}</div>
+        </div>
+
         <div className="row" style={{ marginTop: 12 }}>
           <button className="ghost" onClick={saveSettings} disabled={!dbOn}>Simpan ke database</button>
           <span className="mut">{dbOn ? 'Terhubung ke Neon.' : 'Database belum terhubung (opsional) — nilai tetap dipakai untuk sesi ini.'}</span>
