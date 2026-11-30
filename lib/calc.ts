@@ -16,6 +16,20 @@ export const DEFAULT_SETTINGS: Settings = {
   hadirNama: '', hadirNip: '', hadirPerHalaman: 15,
 };
 
+/** Isian wajib agar dokumen SPJ (Kwitansi, SPD, SPTJM, dll.) tidak keluar kosong */
+export const REQUIRED: [keyof Settings, string][] = [
+  ['kegiatan', 'Nama kegiatan'], ['lokasi', 'Lokasi kegiatan'], ['tempatBerangkat', 'Tempat berangkat'], ['akun', 'Akun pembayaran'],
+  ['tglMulai', 'Tanggal mulai'], ['tglSelesai', 'Tanggal selesai'],
+  ['ppkNama', 'Nama PPK'], ['ppkNip', 'NIP PPK'], ['bendaharaNama', 'Nama Bendahara'], ['bendaharaNip', 'NIP Bendahara'],
+];
+/** Isian tambahan khusus Nominatif dan Daftar Hadir */
+export const REQUIRED_LEMBAR: [keyof Settings, string][] = [
+  ['suratPerintah', 'Nomor Surat Perintah'], ['suratKeputusan', 'Nomor Surat Keputusan'], ['uraianPok', 'Uraian POK'],
+  ['pelaksanaNama', 'Pelaksana (Nominatif)'], ['pelaksanaNip', 'NIP Pelaksana'], ['hadirNama', 'Pelaksana (Daftar Hadir)'], ['hadirNip', 'NIP Daftar Hadir'],
+];
+export const missing = (s: Settings, list: [keyof Settings, string][]) =>
+  list.filter(([k]) => !String(s[k]).trim()).map(([key, label]) => ({ key, label }));
+
 const SAT = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
 function sp(n: number): string {
   if (n < 12) return SAT[n];
