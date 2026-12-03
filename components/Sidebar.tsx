@@ -26,7 +26,7 @@ export function Sidebar({ steps }: { steps: Step[] }) {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <div className="brand-mark">S</div>
+        <img className="brand-mark" src="/logo-mark.svg" alt="" width={40} height={40} />
         <div><strong>SPJ FULLBOARD</strong><small>Workspace Perbendaharaan</small></div>
       </div>
       <div className="nav-label">LANGKAH KERJA</div>

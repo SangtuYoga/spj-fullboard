@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="SPJ Fullboard">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c3b8f"/><stop offset=".55" stop-color="#2457d6"/><stop offset="1" stop-color="#6d4aff"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f4b73d"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <path d="M130 70H290L380 160V380a40 40 0 0 1-40 40H130a40 40 0 0 1-40-40V110a40 40 0 0 1 40-40Z" fill="#fff"/>
+  <path d="M290 70V130a30 30 0 0 0 30 30H380Z" fill="#cdd9ff"/>
+  <rect x="130" y="200" width="150" height="30" rx="15" fill="#2457d6"/>
+  <rect x="130" y="260" width="110" height="30" rx="15" fill="#b6c6f5"/>
+  <circle cx="348" cy="346" r="100" fill="url(#gold)" stroke="#1f3f9c" stroke-width="22"/>
+  <path d="M302 348l33 33 62-70" fill="none" stroke="#14213d" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
