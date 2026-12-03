@@ -1,6 +1,6 @@
 'use client';
 import type { ReactNode } from 'react';
-import { NIP_LEN, REQUIRED, kota, rentang, tglId, type Settings } from '@/lib/calc';
+import { NIP_LEN, kota, rentang, tglId, type Settings } from '@/lib/calc';
 import type { Spj } from '@/hooks/useSpj';
 import { StepHeading } from './StepHeading';
 
@@ -33,8 +33,8 @@ export function SettingsStep({ x }: { x: Spj }) {
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => update(k, e.target.value.replace(/\D/g, '') as never),
   });
   const gone = (k: keyof Settings) => !String(s[k]).trim();
-  const reqDone = REQUIRED.length - x.missingReq.length;
-  const pct = Math.round((reqDone / REQUIRED.length) * 100);
+  const reqDone = x.reqTotal - x.missingReq.length;
+  const pct = Math.round((reqDone / x.reqTotal) * 100);
   const dateErr = !!s.tglMulai && !!s.tglSelesai && s.tglSelesai < s.tglMulai;
 
   return (
@@ -45,7 +45,7 @@ export function SettingsStep({ x }: { x: Spj }) {
 
       <div className="prog" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Kelengkapan isian wajib">
         <div className="prog-bar"><span style={{ width: pct + '%' }} /></div>
-        <small>{reqDone} dari {REQUIRED.length} isian wajib terisi · {pct}%</small>
+        <small>{reqDone} dari {x.reqTotal} isian wajib terisi · {pct}%</small>
       </div>
 
       <div className="grp">
@@ -57,7 +57,8 @@ export function SettingsStep({ x }: { x: Spj }) {
           <Field required empty={gone('lokasi')} label="Lokasi kegiatan / tempat tujuan" hint="Format “nama tempat, kota”. Kota (setelah koma terakhir) dipakai untuk tanda tangan dan tempat tujuan SPD.">
             <input {...txt('lokasi')} placeholder="Contoh: Hotel Indonesia, Bali" />
           </Field>
-          <Field required empty={gone('tempatBerangkat')} label="Tempat berangkat" hint="Kota asal perjalanan di SPD dan Kwitansi.">
+          <Field required={!x.berangkatOpt} empty={gone('tempatBerangkat')} label="Tempat berangkat (Pusat)"
+            hint={x.berangkatOpt ? 'Tidak dipakai: semua peserta terpilih dari Kanwil.' : 'Kota asal perjalanan pegawai Pusat di SPD dan Kwitansi. Pegawai Kanwil otomatis “Kantor Wilayah” + instansi dari Excel.'}>
             <input {...txt('tempatBerangkat')} placeholder="Contoh: Jakarta" />
           </Field>
           <Field required empty={gone('akun')} label="Akun pembayaran (M.A / Akun)">
@@ -135,7 +136,8 @@ export function SettingsStep({ x }: { x: Spj }) {
       <div className="preview">
         <b>Contoh tampilan di dokumen</b>
         <div>Kegiatan {s.kegiatan || '[nama kegiatan]'}</div>
-        <div>Perjalanan: {s.tempatBerangkat || '[tempat berangkat]'} – {s.lokasi || '[tempat tujuan]'}</div>
+        <div>Perjalanan Pusat: {s.tempatBerangkat || '[tempat berangkat]'} – {s.lokasi || '[tempat tujuan]'}</div>
+        <div>Perjalanan Kanwil: Kantor Wilayah [instansi dari Excel] – {s.lokasi || '[tempat tujuan]'}</div>
         <div>Tanggal {rentang(s.tglMulai, s.tglSelesai) || '[tanggal]'}{x.lama > 0 && ` · lama ${x.lama} hari`}</div>
         <div>Tanda tangan dan “Dikeluarkan di”: {kota(s.lokasi) || '[kota]'}, {tglId(s.tglSelesai) || '[tanggal]'}</div>
       </div>

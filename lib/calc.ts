@@ -92,6 +92,15 @@ export function amounts(r: Rec) {
   return { uh, tr, total: uh + tr };
 }
 
+/**
+ * Tempat berangkat di SPD dan Kwitansi. Pegawai Kanwil: "Kantor Wilayah " + nama instansi dari Excel
+ * (awalan "Kanwil" / "Kantor Wilayah" di data tidak digandakan). Pegawai Pusat, atau Kanwil tanpa instansi: isian di pengaturan.
+ */
+export function berangkat(r: Rec, s: Settings) {
+  const nama = r.instansi.trim().replace(/^(kantor\s+wilayah|kanwil)\b\.?\s*/i, '');
+  return r.kategori === 'kanwil' && nama ? `Kantor Wilayah ${nama}` : s.tempatBerangkat;
+}
+
 /** Nilai penanda {{...}} untuk satu pegawai */
 export function values(r: Rec, s: Settings): Record<string, string> {
   const a = amounts(r);
@@ -103,7 +112,7 @@ export function values(r: Rec, s: Settings): Record<string, string> {
     Uang_Harian: String(r.hari), F13: rp(r.uhPerHari), F14: rp(a.uh), F17: rp(a.tr), Total: rp(a.total),
     Terbilang: t, terbilang: t, Riil: terbilang(a.tr),
     PPK_Nama: s.ppkNama, PPK_NIP: s.ppkNip, Bendahara_Nama: s.bendaharaNama, Bendahara_NIP: s.bendaharaNip,
-    Kegiatan: s.kegiatan, Akun: s.akun, Lokasi: s.lokasi, TempatBerangkat: s.tempatBerangkat,
+    Kegiatan: s.kegiatan, Akun: s.akun, Lokasi: s.lokasi, TempatBerangkat: berangkat(r, s),
     Rentang: rentang(s.tglMulai, s.tglSelesai), RentangH: rentang(s.tglMulai, s.tglSelesai, '-'),
     TglBerangkat: tglHari(s.tglMulai), TglKembali: tglHari(s.tglSelesai), TglSelesai: tglId(s.tglSelesai), TempatTtd: kota(s.lokasi),
     Lama: `${lama} (${kata(lama)}) hari`,

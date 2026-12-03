@@ -68,7 +68,10 @@ export function useSpj() {
   const selKanwil = useMemo(() => sel.filter((r) => r.kategori === 'kanwil'), [sel]);
   const selPusat = useMemo(() => sel.filter((r) => r.kategori === 'pusat'), [sel]);
   const noSpd = useMemo(() => rows.filter((r) => !r.nomorSpd).length, [rows]);
-  const missingReq = useMemo(() => missing(s, REQUIRED), [s]);
+  // Tempat berangkat di pengaturan hanya dipakai pegawai Pusat; bila yang dipilih semuanya Kanwil, tidak wajib
+  const berangkatOpt = sel.length > 0 && selPusat.length === 0;
+  const reqList = useMemo(() => (berangkatOpt ? REQUIRED.filter(([k]) => k !== 'tempatBerangkat') : REQUIRED), [berangkatOpt]);
+  const missingReq = useMemo(() => missing(s, reqList), [s, reqList]);
   const missingLembar = useMemo(() => missing(s, REQUIRED_LEMBAR), [s]);
   // Nama + NIP pelaksana wajib: tanpa itu Nominatif / Daftar Hadir tidak boleh dicetak
   const missingNominatif = useMemo(() => missing(s, REQUIRED_NOMINATIF), [s]);
@@ -245,7 +248,7 @@ export function useSpj() {
     // state
     rows, fileName, s, dbOn, storage, notice, dialog, busy, progress, hist, sets, setId, setName, q, dirty, savedAt, autoName, canAutosave,
     // turunan
-    sel, selKanwil, selPusat, noSpd, missingReq, missingLembar, missingNominatif, missingHadir, lama, hariBeda, shown, settingsDone, ready,
+    sel, selKanwil, selPusat, noSpd, berangkatOpt, reqTotal: reqList.length, missingReq, missingLembar, missingNominatif, missingHadir, lama, hariBeda, shown, settingsDone, ready,
     // aksi
     setQ, setSetName, setNotice, setDialog, upload, patchRow, deleteRow, addRow, setAll,
     saveData, openData, deleteData, update, saveSettings, clearSettings, exportExcel, enableAutosave, disableAutosave, printGabungan, printPerPegawai, printLembar,

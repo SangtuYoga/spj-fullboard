@@ -4,7 +4,7 @@ Unggah `basis_rekon.xlsx` (sheet **SPJ**) → cetak Kwitansi, Daftar Pengeluaran
 
 ## Alur pakai (4 langkah, sesuai menu samping)
 1. **Unggah data** – seret file Excel, atau buka data tersimpan. Template Excel tersedia di halaman.
-2. **Pengaturan dokumen** – isian berlabel *wajib* dipakai di semua dokumen. **Nama dan NIP pelaksana wajib diisi** agar Nominatif dan Daftar Hadir bisa dicetak (tombol terkunci sampai terisi); nomor surat dan uraian POK tetap opsional. Tombol **Kosongkan pengaturan** mengembalikan semua isian ke kosong.
+2. **Pengaturan dokumen** – isian berlabel *wajib* dipakai di semua dokumen. **Nama dan NIP pelaksana wajib diisi** agar Nominatif dan Daftar Hadir bisa dicetak (tombol terkunci sampai terisi); nomor surat dan uraian POK tetap opsional. Tempat berangkat di pengaturan dipakai pegawai Pusat; pegawai Kanwil otomatis memakai “Kantor Wilayah” + kolom Instansi dari Excel. Tombol **Kosongkan pengaturan** mengembalikan semua isian ke kosong.
 3. **Periksa & cetak** – cek daftar kesiapan, koreksi data di tabel (baris kuning = perlu dicek), centang peserta, unduh dokumen.
    Perubahan tabel bisa disimpan kembali ke Excel (**Simpan ke Excel**, file bisa diunggah lagi, status centang ikut tersimpan di kolom W). Di Chrome/Edge tersedia **Autosimpan ke file…**: pilih file sekali, perubahan berikutnya ditulis otomatis.
 4. **Riwayat cetak** – 10 pembuatan dokumen terakhir (butuh penyimpanan: database Neon, atau versi desktop yang menyimpan di komputer).

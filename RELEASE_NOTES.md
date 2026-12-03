@@ -1,17 +1,22 @@
-## SPJ Fullboard v1.0.1
+## SPJ Fullboard v1.0.3
 
-Rilis pertama aplikasi **SPJ Fullboard**: unggah data peserta dari Excel, lengkapi pengaturan, lalu cetak dokumen SPJ dalam format Word. Tersedia sebagai web dan sebagai aplikasi desktop Windows (`.exe`).
+Aplikasi **SPJ Fullboard**: unggah data peserta dari Excel, lengkapi pengaturan, lalu cetak dokumen SPJ dalam format Word. Tersedia sebagai web dan sebagai aplikasi desktop Windows (`.exe`).
 
-### 🐛 Perbaikan di v1.0.1
-- **Aplikasi desktop gagal dimulai** dengan pesan *"Server tidak merespons tepat waktu"* pada komputer yang lambat saat pembukaan pertama. Aplikasi kini menunggu server dengan sabar (hingga 2 menit) dan mencoba memuat ulang halaman bila perlu.
-- Ditambahkan **file log** di `%APPDATA%\SPJ Fullboard\server.log` untuk membantu mencari penyebab bila aplikasi gagal dimulai.
-- Layar pemuatan kini memberi tahu bahwa pembukaan pertama bisa memakan waktu.
+### ✨ Yang baru di v1.0.3
+- **Penyimpanan lokal di aplikasi desktop.** Pengaturan dokumen, data peserta tersimpan, dan riwayat cetak kini tersimpan otomatis di komputer, tanpa perlu database. Pengaturan dimuat kembali setiap aplikasi dibuka.
+- **Tempat berangkat pegawai Kanwil otomatis** menjadi *Kantor Wilayah* + nama instansi dari kolom Instansi di Excel (di SPD dan Kwitansi). Pegawai Pusat tetap memakai isian di pengaturan, yang tidak lagi wajib bila semua peserta terpilih dari Kanwil.
+- **Dialog konfirmasi di dalam aplikasi** untuk *Kosongkan pengaturan* dan *Hapus data tersimpan*, menggantikan kotak dialog bawaan browser.
+- **Alamat halaman tetap bersih.** Berpindah antarlangkah lewat menu samping tidak lagi menambahkan `#unggah`, `#pengaturan`, dan sebagainya di alamat.
+- **Isian lebih rapi:**
+  - NIP hanya menerima angka.
+  - Spasi di awal dan akhir teks dibuang otomatis.
+  - Tanggal selesai tidak bisa lebih awal dari tanggal mulai, dan kolomnya diberi tanda bila urutannya terbalik.
+  - Kolom angka di tabel tidak menerima nilai negatif, dan "Baris per halaman" dibatasi 5–30.
+  - Label NIP pada bagian Nominatif dan Daftar Hadir kini dibedakan.
 
-### ✨ Yang baru
-- **Aplikasi desktop Windows.** Installer dan versi portable, tanpa perlu memasang Node.js atau apa pun di komputer tujuan.
-- **Tampilan baru.** Banner dengan progres dan saran langkah berikutnya, bilah kelengkapan isian, tanda ✓ pada isian yang sudah benar, kartu unduhan berikon, serta animasi dan efek hover.
-- **Nama dan NIP pelaksana wajib** untuk mencetak **Nominatif** dan **Daftar Hadir**. Selama kosong, tombol unduh terkunci dan menampilkan alasan serta pintasan ke isian yang perlu dilengkapi. Tersedia tombol *Salin dari Nominatif* untuk Daftar Hadir.
-- **Logo dan ikon web baru**: favicon, ikon iPhone/iPad, dan manifest agar bisa dipasang sebagai aplikasi dari browser (PWA).
+### 🐛 Perbaikan
+- Sisa tanda konflik penggabungan kode yang tertinggal di berkas gaya tampilan dibersihkan.
+- Pesan galat saat menyimpan atau menghapus kini menjelaskan hasilnya dengan benar, termasuk saat penyimpanan gagal.
 
 ### 📄 Dokumen yang bisa dicetak
 Kwitansi, Daftar Pengeluaran Riil, Rincian Biaya, SPD, SPTJM, Nominatif, dan Daftar Hadir, baik gabungan per Kanwil/Pusat maupun per pegawai.
@@ -19,22 +24,24 @@ Kwitansi, Daftar Pengeluaran Riil, Rincian Biaya, SPD, SPTJM, Nominatif, dan Daf
 ### 💾 Unduhan
 | File | Keterangan |
 |---|---|
-| `SPJ-Fullboard-Setup-1.0.1.exe` | **Installer** (disarankan): memasang aplikasi dan membuat shortcut di desktop dan Start Menu. |
-| `SPJ-Fullboard-Portable-1.0.1.exe` | **Portable**: langsung dijalankan tanpa instal. |
+| `SPJ-Fullboard-Setup-1.0.3.exe` | **Installer** (disarankan): memasang aplikasi dan membuat shortcut di desktop dan Start Menu. |
+| `SPJ-Fullboard-Portable-1.0.3.exe` | **Portable**: langsung dijalankan tanpa instal. |
 
 ### 🖥️ Cara memasang
-1. Unduh `SPJ-Fullboard-Setup-1.0.1.exe` di bagian *Assets* di bawah.
+1. Unduh `SPJ-Fullboard-Setup-1.0.3.exe` di bagian *Assets* di bawah.
 2. Klik dua kali dan ikuti langkahnya, lalu buka **SPJ Fullboard** dari shortcut.
-3. Unggah file Excel basis rekon (sheet **SPJ**), isi pengaturan dokumen, lalu unduh dokumennya.
+3. Unggah file Excel basis rekon (sheet **SPJ**), isi pengaturan dokumen, klik **Simpan pengaturan**, lalu unduh dokumennya.
 
 **Persyaratan:** Windows 10 atau 11, 64-bit.
 
 > **Catatan keamanan Windows.** Aplikasi belum ditandatangani dengan sertifikat code signing, sehingga Windows SmartScreen dapat menampilkan peringatan *"Windows protected your PC"*. Klik **More info → Run anyway** untuk melanjutkan.
 
 ### ⚙️ Catatan penggunaan
-- Database Neon bersifat **opsional**. Tanpa database, semua fitur cetak tetap berfungsi; hanya pengaturan, data tersimpan, dan riwayat cetak yang tidak tersimpan. Pada versi desktop, isi `DATABASE_URL` di file `.env` pada folder `%APPDATA%\SPJ Fullboard\`.
-- Setiap komputer berdiri sendiri. Untuk memindahkan data peserta, gunakan **Simpan ke Excel**, lalu unggah ulang di komputer lain.
+- **Lokasi data:** semua data tersimpan di satu file, `%APPDATA%\SPJ Fullboard\data\spj-data.json`. Untuk memindahkan ke komputer lain, salin file itu ke folder yang sama.
+- Pemasangan ulang atau pembaruan aplikasi tidak menghapus file tersebut, karena disimpan di luar folder aplikasi.
+- Database Neon tetap **opsional**. Bila file `.env` di `%APPDATA%\SPJ Fullboard\` berisi `DATABASE_URL`, Neon dipakai menggantikan penyimpanan lokal (data lokal yang sudah ada tidak ikut dipindahkan).
 - Perubahan di tabel yang belum disimpan ke Excel akan memunculkan peringatan saat jendela ditutup.
+- Bila aplikasi gagal dimulai, log ada di `%APPDATA%\SPJ Fullboard\server.log`.
 
 ### 🛠️ Untuk pengembang
 ```
