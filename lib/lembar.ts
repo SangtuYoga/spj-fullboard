@@ -29,20 +29,25 @@ const cell = (t: string, w: number, o: C = {}) =>
 
 /* ---------------------------------------------------------------- NOMINATIF */
 export function buildNominatif(rows: Rec[], s: Settings): Document {
-  const W = [450, 2000, 1750, 560, 2400, 2300, 520, 900, 1050, 520, 900, 1050, 1250];
+  // Kolom: 0 No, 1 Nama, 2 NIP, 3 Gol, 4 Jabatan, 5 Tujuan, 6 Jumlah Hari,
+  //        7-11 Uang Harian (hari, x, tarif, =, jumlah), 12-16 Transport (jml, x, tarif, =, jumlah), 17 Jumlah
+  const W = [380, 1830, 1750, 420, 2050, 1700, 760, 500, 260, 800, 260, 1020, 400, 260, 800, 260, 1020, 1150];
   const sum = (a: number, b: number) => W.slice(a, b).reduce((x, y) => x + y, 0);
   const c = AlignmentType.CENTER, r = AlignmentType.RIGHT;
   const H = { bold: true, shade: true, align: c } as const;
+  const nom = (n: number) => (n > 0 ? rp(n) : '-'); // nominal 0 ditulis "-"
 
   const head = [
     new TableRow({ tableHeader: true, cantSplit: true, children: [
       cell('No', W[0], { ...H, rowSpan: 2 }), cell('Nama', W[1], { ...H, rowSpan: 2 }), cell('NIP', W[2], { ...H, rowSpan: 2 }),
       cell('Gol', W[3], { ...H, rowSpan: 2 }), cell('Jabatan', W[4], { ...H, rowSpan: 2 }), cell('Tujuan', W[5], { ...H, rowSpan: 2 }),
-      cell('Uang Harian Fullboard', sum(6, 9), { ...H, span: 3 }), cell('Transport Dalam Kota', sum(9, 12), { ...H, span: 3 }),
-      cell('Jumlah', W[12], { ...H, rowSpan: 2 }),
+      cell('Jumlah Hari', W[6], { ...H, rowSpan: 2 }),
+      cell('Uang Harian Fullboard', sum(7, 12), { ...H, span: 5 }), cell('Transport Dalam Kota', sum(12, 17), { ...H, span: 5 }),
+      cell('Jumlah', W[17], { ...H, rowSpan: 2 }),
     ] }),
     new TableRow({ tableHeader: true, cantSplit: true, children: [
-      cell('Hari', W[6], H), cell('Tarif', W[7], H), cell('Jumlah', W[8], H), cell('Jml', W[9], H), cell('Tarif', W[10], H), cell('Jumlah', W[11], H),
+      cell('Hari', W[7], H), cell('', W[8], H), cell('Tarif', W[9], H), cell('', W[10], H), cell('Jumlah', W[11], H),
+      cell('Jml', W[12], H), cell('', W[13], H), cell('Tarif', W[14], H), cell('', W[15], H), cell('Jumlah', W[16], H),
     ] }),
   ];
 
@@ -53,19 +58,22 @@ export function buildNominatif(rows: Rec[], s: Settings): Document {
     return new TableRow({ cantSplit: true, children: [
       cell(String(i + 1), W[0], { align: c }), cell(x.nama, W[1]), cell(x.nip || '-', W[2]), cell(gol(x.pangkat), W[3], { align: c }),
       cell(x.jabatan, W[4]), cell(s.lokasi.replace(/,\s*/g, ' - '), W[5]),
-      cell(String(x.hari), W[6], { align: c }), cell(rp(x.uhPerHari), W[7], { align: r }), cell(rp(a.uh), W[8], { align: r }),
-      cell(String(x.jmlTransport), W[9], { align: c }), cell(rp(x.transportPerHari), W[10], { align: r }), cell(rp(a.tr), W[11], { align: r }),
-      cell(rp(a.total), W[12], { align: r }),
+      cell(`${x.hari} Hari`, W[6], { align: c }),
+      cell(String(x.hari), W[7], { align: c }), cell('x', W[8], { align: c }), cell(nom(x.uhPerHari), W[9], { align: r }),
+      cell('=', W[10], { align: c }), cell(nom(a.uh), W[11], { align: r }),
+      cell(String(x.jmlTransport), W[12], { align: c }), cell('x', W[13], { align: c }), cell(nom(x.transportPerHari), W[14], { align: r }),
+      cell('=', W[15], { align: c }), cell(nom(a.tr), W[16], { align: r }),
+      cell(nom(a.total), W[17], { align: r }),
     ] });
   });
 
   KEEP = true;
   const total = new TableRow({ cantSplit: true, children: [
-    cell('JUMLAH', sum(0, 8), { bold: true, align: c, span: 8 }), cell(rp(tUh), W[8], { bold: true, align: r }),
-    cell('', sum(9, 11), { span: 2 }), cell(rp(tTr), W[11], { bold: true, align: r }), cell(rp(tUh + tTr), W[12], { bold: true, align: r }),
+    cell('JUMLAH', sum(0, 11), { bold: true, align: c, span: 11 }), cell(nom(tUh), W[11], { bold: true, align: r }),
+    cell('', sum(12, 16), { span: 4 }), cell(nom(tTr), W[16], { bold: true, align: r }), cell(nom(tUh + tTr), W[17], { bold: true, align: r }),
   ] });
   const terb = new TableRow({ cantSplit: true, children: [
-    cell(`Terbilang : ${terbilang(tUh + tTr)}`, sum(0, 13), { bold: true, italics: true, span: 13 }),
+    cell(`Terbilang : ${terbilang(tUh + tTr)}`, sum(0, 18), { bold: true, italics: true, span: 18 }),
   ] });
 
   KEEP = false;
@@ -94,7 +102,7 @@ export function buildNominatif(rows: Rec[], s: Settings): Document {
         para('Uraian Kegiatan (Sesuai di POK) :', { bold: true, size: 18, after: 20 }),
         ...uraian.map((t) => para(`- ${t}`, { size: 18, indent: 200 })),
         para('', { size: 10, after: 60 }),
-        new Table({ width: dxa(sum(0, 13)), columnWidths: W, layout: TableLayoutType.FIXED, rows: [...head, ...body, total, terb] }),
+        new Table({ width: dxa(sum(0, 18)), columnWidths: W, layout: TableLayoutType.FIXED, rows: [...head, ...body, total, terb] }),
         para('', { size: 16, after: 160, keepNext: true }),
         sigTable,
       ],

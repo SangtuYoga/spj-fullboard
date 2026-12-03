@@ -5,6 +5,7 @@ Aplikasi **SPJ Fullboard**: unggah data peserta dari Excel, lengkapi pengaturan,
 ### ✨ Yang baru di v1.0.3
 - **Penyimpanan lokal di aplikasi desktop.** Pengaturan dokumen, data peserta tersimpan, dan riwayat cetak kini tersimpan otomatis di komputer, tanpa perlu database. Pengaturan dimuat kembali setiap aplikasi dibuka.
 - **Tempat berangkat pegawai Kanwil otomatis** menjadi *Kantor Wilayah* + nama instansi dari kolom Instansi di Excel (di SPD dan Kwitansi). Pegawai Pusat tetap memakai isian di pengaturan, yang tidak lagi wajib bila semua peserta terpilih dari Kanwil.
+- **Nominatif lebih lengkap:** ditambah kolom *Jumlah Hari* (mis. “4 Hari”) serta tanda “x” dan “=” pada perhitungan Uang Harian dan Transport Dalam Kota. Nominal 0 kini ditulis “-”.
 - **Dialog konfirmasi di dalam aplikasi** untuk *Kosongkan pengaturan* dan *Hapus data tersimpan*, menggantikan kotak dialog bawaan browser.
 - **Alamat halaman tetap bersih.** Berpindah antarlangkah lewat menu samping tidak lagi menambahkan `#unggah`, `#pengaturan`, dan sebagainya di alamat.
 - **Isian lebih rapi:**
