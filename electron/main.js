@@ -3,15 +3,15 @@
 const { app, BrowserWindow, dialog, shell, Menu } = require('electron');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
-const http = require('node:http');
 const net = require('node:net');
 const path = require('node:path');
 
 const APP_NAME = 'SPJ Fullboard';
-const START_TIMEOUT_MS = 40000;
+const START_TIMEOUT_MS = 120000; // PC lambat / antivirus bisa membuat start pertama sampai satu menit lebih
 
 let serverProc = null;
 let serverLog = '';
+let LOG_FILE = '';
 let win = null;
 
 /* ------------------------------------------------------------ pembantu */
@@ -44,15 +44,20 @@ function userEnv() {
   return out;
 }
 
+/** Tunggu sampai server membuka port. Sengaja tidak meminta halaman: render pertama bisa lambat dan tidak boleh dibatalkan. */
 function waitForServer(port, deadline) {
   return new Promise((resolve, reject) => {
-    const ping = () => {
-      if (serverProc && serverProc.exitCode !== null) return reject(new Error('Server berhenti saat dimulai.'));
-      const req = http.get({ host: '127.0.0.1', port, path: '/', timeout: 1500 }, (res) => { res.resume(); resolve(); });
-      req.on('error', retry); req.on('timeout', () => { req.destroy(); retry(); });
+    const attempt = () => {
+      if (serverProc && serverProc.exitCode !== null) return reject(new Error(`Server berhenti saat dimulai (kode ${serverProc.exitCode}).`));
+      const sock = net.connect({ host: '127.0.0.1', port });
+      sock.once('connect', () => { sock.destroy(); resolve(); });
+      sock.once('error', () => {
+        sock.destroy();
+        if (Date.now() > deadline) reject(new Error('Server tidak membuka port tepat waktu.'));
+        else setTimeout(attempt, 300);
+      });
     };
-    const retry = () => (Date.now() > deadline ? reject(new Error('Server tidak merespons tepat waktu.')) : setTimeout(ping, 250));
-    ping();
+    attempt();
   });
 }
 
@@ -65,8 +70,13 @@ async function startServer() {
     env: { ...process.env, ...userEnv(), ELECTRON_RUN_AS_NODE: '1', NODE_ENV: 'production', PORT: String(port), HOSTNAME: '127.0.0.1' },
     stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
   });
-  const keep = (b) => { serverLog = (serverLog + b.toString()).slice(-2000); };
+  const logFile = path.join(app.getPath('userData'), 'server.log');
+  let out = null;
+  try { fs.mkdirSync(app.getPath('userData'), { recursive: true }); out = fs.createWriteStream(logFile, { flags: 'w' }); } catch { /* log opsional */ }
+  const keep = (b) => { serverLog = (serverLog + b.toString()).slice(-2000); out?.write(b); };
   serverProc.stdout.on('data', keep); serverProc.stderr.on('data', keep);
+  serverProc.on('exit', (code) => out?.end(`\n[server berhenti, kode ${code}]\n`));
+  LOG_FILE = logFile;
   await waitForServer(port, Date.now() + START_TIMEOUT_MS);
   return port;
 }
@@ -76,11 +86,19 @@ function stopServer() {
   serverProc = null;
 }
 
+/** Muat halaman aplikasi; bila gagal (server masih menghangat), coba lagi beberapa kali */
+async function loadApp(w, origin) {
+  for (let i = 0; ; i++) {
+    try { await w.loadURL(origin); return; }
+    catch (e) { if (i >= 7 || w.isDestroyed()) throw e; await new Promise((r) => setTimeout(r, 2000)); }
+  }
+}
+
 /* ------------------------------------------------------------ jendela */
 const LOADING = 'data:text/html;charset=utf-8,' + encodeURIComponent(
   `<body style="margin:0;height:100vh;display:grid;place-items:center;background:#14213d;color:#eaf0ff;font:15px system-ui,sans-serif">
    <div style="text-align:center"><div style="font-size:22px;font-weight:700;letter-spacing:.04em">${APP_NAME}</div>
-   <div style="margin-top:8px;opacity:.7">Memulai aplikasi…</div></div></body>`);
+   <div style="margin-top:8px;opacity:.7">Memulai aplikasi… pembukaan pertama bisa memakan waktu hingga satu menit.</div></div></body>`);
 
 function createWindow() {
   win = new BrowserWindow({
@@ -128,9 +146,9 @@ if (!app.requestSingleInstanceLock()) {
       const port = await startServer();
       const origin = `http://127.0.0.1:${port}`;
       guardNavigation(w, origin);
-      await w.loadURL(origin);
+      await loadApp(w, origin);
     } catch (err) {
-      dialog.showErrorBox(`${APP_NAME} gagal dimulai`, `${err.message}\n\n${serverLog}`.trim());
+      dialog.showErrorBox(`${APP_NAME} gagal dimulai`, `${err.message}\n\n${serverLog}${LOG_FILE ? `\n\nLog lengkap: ${LOG_FILE}` : ''}`.trim());
       app.quit();
     }
   });

@@ -1,6 +1,11 @@
-## SPJ Fullboard v1.0.0
+## SPJ Fullboard v1.0.1
 
 Rilis pertama aplikasi **SPJ Fullboard**: unggah data peserta dari Excel, lengkapi pengaturan, lalu cetak dokumen SPJ dalam format Word. Tersedia sebagai web dan sebagai aplikasi desktop Windows (`.exe`).
+
+### 🐛 Perbaikan di v1.0.1
+- **Aplikasi desktop gagal dimulai** dengan pesan *"Server tidak merespons tepat waktu"* pada komputer yang lambat saat pembukaan pertama. Aplikasi kini menunggu server dengan sabar (hingga 2 menit) dan mencoba memuat ulang halaman bila perlu.
+- Ditambahkan **file log** di `%APPDATA%\SPJ Fullboard\server.log` untuk membantu mencari penyebab bila aplikasi gagal dimulai.
+- Layar pemuatan kini memberi tahu bahwa pembukaan pertama bisa memakan waktu.
 
 ### ✨ Yang baru
 - **Aplikasi desktop Windows.** Installer dan versi portable, tanpa perlu memasang Node.js atau apa pun di komputer tujuan.
@@ -14,11 +19,11 @@ Kwitansi, Daftar Pengeluaran Riil, Rincian Biaya, SPD, SPTJM, Nominatif, dan Daf
 ### 💾 Unduhan
 | File | Keterangan |
 |---|---|
-| `SPJ-Fullboard-Setup-1.0.0.exe` | **Installer** (disarankan): memasang aplikasi dan membuat shortcut di desktop dan Start Menu. |
-| `SPJ-Fullboard-Portable-1.0.0.exe` | **Portable**: langsung dijalankan tanpa instal. |
+| `SPJ-Fullboard-Setup-1.0.1.exe` | **Installer** (disarankan): memasang aplikasi dan membuat shortcut di desktop dan Start Menu. |
+| `SPJ-Fullboard-Portable-1.0.1.exe` | **Portable**: langsung dijalankan tanpa instal. |
 
 ### 🖥️ Cara memasang
-1. Unduh `SPJ-Fullboard-Setup-1.0.0.exe` di bagian *Assets* di bawah.
+1. Unduh `SPJ-Fullboard-Setup-1.0.1.exe` di bagian *Assets* di bawah.
 2. Klik dua kali dan ikuti langkahnya, lalu buka **SPJ Fullboard** dari shortcut.
 3. Unggah file Excel basis rekon (sheet **SPJ**), isi pengaturan dokumen, lalu unduh dokumennya.
 
