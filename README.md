@@ -53,3 +53,18 @@ Isi `.env.local` dari `.env.example` bila ingin memakai Neon.
 Template ada di `public/templates/`. Template baru dari Word mail-merge diubah dengan:
 `python scripts/make_templates.py asli.docx public/templates/kanwil.docx`
 Penanda yang dipakai: `{{Nama_Pegawai}} {{NIP}} {{Nomor_SPD}} {{tgl_SP}} {{Total}} {{Terbilang}} {{Riil}} {{F13}} {{F14}} {{F17}} ...`
+
+## Aplikasi desktop (.exe untuk Windows)
+Aplikasi dibungkus dengan Electron: server Next.js (mode `standalone`) berjalan di latar belakang dan ditampilkan dalam jendela sendiri. Semua fitur sama dengan versi web.
+
+**Bangun di komputer Windows**
+```
+npm install
+npm run dist         # hasil di folder dist/: installer (.exe) dan versi portable (.exe)
+npm run desktop      # coba jalankan sebagai aplikasi desktop tanpa membuat installer
+```
+**Bangun lewat GitHub** (tanpa memasang apa pun): tab *Actions* → *Build .exe (Windows)* → *Run workflow*, lalu unduh dari bagian *Artifacts*. Membuat tag `v1.0.0` (`git tag v1.0.0 && git push origin v1.0.0`) juga melampirkan `.exe` ke halaman *Releases*.
+
+**Database (opsional)** pada versi desktop: buat file `.env` di `%APPDATA%\SPJ Fullboard\` berisi `DATABASE_URL=...`. Tanpa file ini aplikasi tetap berfungsi penuh, hanya pengaturan, data tersimpan, dan riwayat cetak yang tidak tersimpan.
+
+Berkas terkait: `electron/main.js` (jendela + server), `scripts/prepare-desktop.mjs`, `build/icon.ico`, konfigurasi `build` di `package.json`, `.github/workflows/build-exe.yml`.

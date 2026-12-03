@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "desktop:build": "next build && node scripts/prepare-desktop.mjs",
+    "desktop": "npm run desktop:build && electron .",
+    "dist": "npm run desktop:build && electron-builder --win --publish never"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0",
@@ -20,6 +23,62 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "description": "Cetak otomatis SPJ, SPD, Kwitansi, Nominatif, dan Daftar Hadir dari Excel",
+  "author": "SangtuYoga",
+  "main": "electron/main.js",
+  "build": {
+    "appId": "com.sangtuyoga.spjfullboard",
+    "productName": "SPJ Fullboard",
+    "copyright": "SPJ Fullboard",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": ".next/standalone",
+        "to": "server",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SPJ Fullboard",
+      "artifactName": "SPJ-Fullboard-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "SPJ-Fullboard-Portable-${version}.${ext}"
+    }
   }
 }

@@ -1,0 +1,41 @@
+name: Build .exe (Windows)
+
+# Jalankan manual: tab Actions -> "Build .exe (Windows)" -> Run workflow.
+# Atau otomatis saat membuat tag versi, mis.: git tag v1.0.0 && git push origin v1.0.0
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - run: npm run dist
+      - name: Pastikan server Next.js ikut terbungkus
+        shell: pwsh
+        run: |
+          $srv = 'dist/win-unpacked/resources/server'
+          if (!(Test-Path "$srv/server.js"))        { throw "server.js tidak ada di $srv" }
+          if (!(Test-Path "$srv/node_modules/next")) { throw "node_modules tidak ikut tersalin ke $srv" }
+          if (!(Test-Path "$srv/.next/static"))      { throw ".next/static tidak ada di $srv" }
+          Write-Host 'Isi paket OK'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SPJ-Fullboard-windows
+          path: |
+            dist/*.exe
+      - name: Lampirkan ke Release (hanya saat tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.exe
