@@ -16,7 +16,8 @@ export function useSpj() {
   const [rows, setRows] = useState<Row[]>([]);
   const [fileName, setFileName] = useState('');
   const [s, setS] = useState<Settings>(DEFAULT_SETTINGS);
-  const [dbOn, setDbOn] = useState(false);
+  const [dbOn, setDbOn] = useState(false); // ada penyimpanan (Neon atau file lokal)
+  const [storage, setStorage] = useState<'neon' | 'local' | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [dialog, setDialog] = useState<Confirm | null>(null);
   const [busy, setBusy] = useState(false);
@@ -35,6 +36,8 @@ export function useSpj() {
   const [canAutosave, setCanAutosave] = useState(false); // diisi setelah mount agar tidak beda dengan hasil server
   useEffect(() => setCanAutosave('showSaveFilePicker' in window), []);
 
+  /** Frasa lokasi penyimpanan untuk pesan ke pengguna */
+  const where = storage === 'local' ? 'di komputer ini' : 'di database';
   const ok = (text: string) => setNotice({ kind: 'ok', text });
   const fail = (text: string) => setNotice({ kind: 'error', text });
 
@@ -44,7 +47,7 @@ export function useSpj() {
   useEffect(() => {
     loadSets();
     loadHist();
-    api<{ settings: Settings; db: boolean }>('/api/settings').then((r) => { setS(r.data.settings); setDbOn(r.data.db); }).catch(() => {});
+    api<{ settings: Settings; db: boolean; storage?: 'neon' | 'local' | null }>('/api/settings').then((r) => { setS(r.data.settings); setDbOn(r.data.db); setStorage(r.data.storage ?? null); }).catch(() => {});
   }, [loadSets, loadHist]);
 
   // Tandai tabel berubah (kecuali saat data baru dimuat)
@@ -125,7 +128,7 @@ export function useSpj() {
     const name = sets.find((d) => d.id === id)?.name;
     setDialog({
       title: 'Hapus data tersimpan?',
-      text: `${name ? `“${name}” ` : 'Data ini '}akan dihapus dari database dan tidak bisa dikembalikan.`,
+      text: `${name ? `“${name}” ` : 'Data ini '}akan dihapus ${where} dan tidak bisa dikembalikan.`,
       okLabel: 'Hapus', danger: true,
       onOk: async () => {
         const r = await api('/api/datasets?id=' + id, 'DELETE');
@@ -175,17 +178,17 @@ export function useSpj() {
 
   /* ------------------------------------------------------------ pengaturan */
   const update = useCallback(<K extends keyof Settings>(k: K, v: Settings[K]) => setS((p) => ({ ...p, [k]: v })), []);
-  /** Kosongkan semua isian pengaturan (juga di database bila terhubung) */
+  /** Kosongkan semua isian pengaturan (juga yang tersimpan, bila ada penyimpanan) */
   function clearSettings() {
     setDialog({
       title: 'Kosongkan pengaturan?',
-      text: 'Semua isian pengaturan dokumen akan dikosongkan.' + (dbOn ? ' Pengaturan yang tersimpan di database juga ikut dikosongkan.' : ''),
+      text: 'Semua isian pengaturan dokumen akan dikosongkan.' + (dbOn ? ` Pengaturan yang tersimpan ${where} juga ikut dikosongkan.` : ''),
       okLabel: 'Kosongkan', danger: true,
       onOk: async () => {
         setS(DEFAULT_SETTINGS);
         if (dbOn) {
           const r = await api('/api/settings', 'PUT', DEFAULT_SETTINGS);
-          if (!r.ok) return fail('Isian dikosongkan, tetapi pengaturan di database gagal dikosongkan.');
+          if (!r.ok) return fail(`Isian dikosongkan, tetapi pengaturan yang tersimpan ${where} gagal dikosongkan.`);
         }
         ok('Pengaturan dikosongkan.');
       },
@@ -193,7 +196,8 @@ export function useSpj() {
   }
   async function saveSettings() {
     const r = await api('/api/settings', 'PUT', s);
-    if (r.ok) ok('Pengaturan tersimpan di database.'); else fail('Pengaturan tidak tersimpan (DATABASE_URL belum diisi).');
+    if (r.ok) ok(`Pengaturan tersimpan ${where}.`);
+    else fail((r.data as { error?: string }).error === 'Penyimpanan belum tersedia' ? 'Pengaturan tidak tersimpan: penyimpanan belum tersedia (isi DATABASE_URL).' : 'Pengaturan gagal disimpan.');
   }
 
   /* ------------------------------------------------------------ cetak */
@@ -239,7 +243,7 @@ export function useSpj() {
 
   return {
     // state
-    rows, fileName, s, dbOn, notice, dialog, busy, progress, hist, sets, setId, setName, q, dirty, savedAt, autoName, canAutosave,
+    rows, fileName, s, dbOn, storage, notice, dialog, busy, progress, hist, sets, setId, setName, q, dirty, savedAt, autoName, canAutosave,
     // turunan
     sel, selKanwil, selPusat, noSpd, missingReq, missingLembar, missingNominatif, missingHadir, lama, hariBeda, shown, settingsDone, ready,
     // aksi

@@ -1,25 +1,25 @@
-import { db, ensureTables } from '@/lib/db';
-import { DEFAULT_SETTINGS } from '@/lib/calc';
+import { DEFAULT_SETTINGS, type Settings } from '@/lib/calc';
+import { store } from '@/lib/store';
 
 export const runtime = 'nodejs';
 
 export async function GET() {
-  const sql = db();
-  if (!sql) return Response.json({ db: false, settings: DEFAULT_SETTINGS });
+  const st = store();
+  if (!st) return Response.json({ db: false, storage: null, settings: DEFAULT_SETTINGS });
   try {
-    await ensureTables(sql);
-    const rows = await sql`SELECT data FROM spj_settings WHERE id = 1`;
-    return Response.json({ db: true, settings: { ...DEFAULT_SETTINGS, ...(rows[0]?.data ?? {}) } });
+    const saved = await st.getSettings();
+    return Response.json({ db: true, storage: st.kind, settings: { ...DEFAULT_SETTINGS, ...(saved ?? {}) } });
   } catch {
-    return Response.json({ db: false, settings: DEFAULT_SETTINGS });
+    return Response.json({ db: false, storage: null, settings: DEFAULT_SETTINGS });
   }
 }
 
 export async function PUT(req: Request) {
-  const sql = db();
-  if (!sql) return Response.json({ ok: false, error: 'DATABASE_URL belum diisi' }, { status: 400 });
-  const s = await req.json();
-  const data = {
+  const st = store();
+  if (!st) return Response.json({ ok: false, error: 'Penyimpanan belum tersedia' }, { status: 400 });
+  const s = await req.json().catch(() => ({}));
+  const data: Settings = {
+    ...DEFAULT_SETTINGS,
     ppkNama: String(s.ppkNama ?? ''), ppkNip: String(s.ppkNip ?? ''),
     bendaharaNama: String(s.bendaharaNama ?? ''), bendaharaNip: String(s.bendaharaNip ?? ''),
     kegiatan: String(s.kegiatan ?? ''), akun: String(s.akun ?? ''),
@@ -28,8 +28,10 @@ export async function PUT(req: Request) {
     hadirPerHalaman: Math.min(30, Math.max(5, Math.round(Number(s.hadirPerHalaman)) || 15)),
     ...Object.fromEntries(['suratPerintah', 'suratKeputusan', 'uraianPok', 'pelaksanaNama', 'pelaksanaNip', 'hadirNama', 'hadirNip'].map((k) => [k, String(s[k] ?? '')])),
   };
-  await ensureTables(sql);
-  await sql`INSERT INTO spj_settings (id, data) VALUES (1, ${JSON.stringify(data)}::jsonb)
-            ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data`;
-  return Response.json({ ok: true });
+  try {
+    await st.putSettings(data);
+    return Response.json({ ok: true });
+  } catch {
+    return Response.json({ ok: false, error: 'Pengaturan gagal disimpan' }, { status: 500 });
+  }
 }

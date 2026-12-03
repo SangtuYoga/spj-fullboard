@@ -49,7 +49,7 @@ export function DataStep({ x }: { x: Spj }) {
       <div className="save-bar">
         <span className="grow"><strong>{x.shown.length}</strong> dari {x.rows.length} baris ditampilkan · semua kolom bisa diedit langsung</span>
         <input type="text" placeholder="Nama data" value={x.setName} onChange={(e) => x.setSetName(e.target.value)} aria-label="Nama data" />
-        <button className="ghost sm" onClick={x.saveData} disabled={!x.dbOn} title={x.dbOn ? '' : 'Perlu database (DATABASE_URL)'}>{x.setId ? 'Simpan perubahan' : 'Simpan data'}</button>
+        <button className="ghost sm" onClick={x.saveData} disabled={!x.dbOn} title={x.dbOn ? (x.storage === 'local' ? 'Simpan di komputer ini' : '') : 'Perlu database (DATABASE_URL)'}>{x.setId ? 'Simpan perubahan' : 'Simpan data'}</button>
       </div>
 
       <DataTable rows={x.shown} onPatch={x.patchRow} onDelete={x.deleteRow} allOn={allOn} onToggleAll={x.setAll} />

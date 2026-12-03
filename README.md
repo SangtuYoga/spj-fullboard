@@ -7,7 +7,7 @@ Unggah `basis_rekon.xlsx` (sheet **SPJ**) → cetak Kwitansi, Daftar Pengeluaran
 2. **Pengaturan dokumen** – isian berlabel *wajib* dipakai di semua dokumen. **Nama dan NIP pelaksana wajib diisi** agar Nominatif dan Daftar Hadir bisa dicetak (tombol terkunci sampai terisi); nomor surat dan uraian POK tetap opsional. Tombol **Kosongkan pengaturan** mengembalikan semua isian ke kosong.
 3. **Periksa & cetak** – cek daftar kesiapan, koreksi data di tabel (baris kuning = perlu dicek), centang peserta, unduh dokumen.
    Perubahan tabel bisa disimpan kembali ke Excel (**Simpan ke Excel**, file bisa diunggah lagi, status centang ikut tersimpan di kolom W). Di Chrome/Edge tersedia **Autosimpan ke file…**: pilih file sekali, perubahan berikutnya ditulis otomatis.
-4. **Riwayat cetak** – 10 pembuatan dokumen terakhir (butuh database).
+4. **Riwayat cetak** – 10 pembuatan dokumen terakhir (butuh penyimpanan: database Neon, atau versi desktop yang menyimpan di komputer).
 
 ## Struktur proyek
 ```
@@ -16,9 +16,10 @@ app/
   globals.css         Seluruh gaya (token warna di bagian atas)
   api/
     parse/            Baca Excel -> daftar peserta
-    datasets/         Simpan / buka / hapus data peserta (Neon)
-    settings/         Simpan pengaturan dokumen (Neon)
-    history/          Riwayat cetak (Neon)
+    datasets/         Simpan / buka / hapus data peserta
+    settings/         Simpan pengaturan dokumen
+    history/          Riwayat cetak
+                      (ketiganya lewat lib/store.ts: Neon bila ada DATABASE_URL, file lokal di versi desktop)
 components/           Potongan tampilan, satu file per langkah
   Sidebar, UploadStep, SettingsStep, DataStep (+ DataTable, Readiness, OutputPanel), HistoryStep, Toast, ConfirmDialog
 hooks/
@@ -30,6 +31,7 @@ lib/
   generate.ts         Pembuat dokumen (dimuat saat tombol cetak ditekan)
   exportXlsx.ts       Ekspor tabel ke Excel (format sama dengan template impor)
   lembar.ts           Nominatif & Daftar Hadir (library docx)
+  store.ts            Penyimpanan pengaturan / data / riwayat: Neon atau file JSON lokal (desktop)
   db.ts, api.ts, download.ts, types.ts
 public/templates/     pusat.docx, kanwil.docx, template_import_spj.xlsx
 scripts/              Pembuat template (Python) dan skrip uji manual (scripts/dev)
@@ -65,6 +67,6 @@ npm run desktop      # coba jalankan sebagai aplikasi desktop tanpa membuat inst
 ```
 **Bangun lewat GitHub** (tanpa memasang apa pun): tab *Actions* → *Build .exe (Windows)* → *Run workflow*, lalu unduh dari bagian *Artifacts*. Membuat tag `v1.0.0` (`git tag v1.0.0 && git push origin v1.0.0`) juga melampirkan `.exe` ke halaman *Releases*.
 
-**Database (opsional)** pada versi desktop: buat file `.env` di `%APPDATA%\SPJ Fullboard\` berisi `DATABASE_URL=...`. Tanpa file ini aplikasi tetap berfungsi penuh, hanya pengaturan, data tersimpan, dan riwayat cetak yang tidak tersimpan.
+**Penyimpanan** pada versi desktop: pengaturan, data tersimpan, dan riwayat cetak disimpan otomatis di komputer, dalam satu file `%APPDATA%\SPJ Fullboard\data\spj-data.json` (tanpa perlu database). Untuk memindahkan ke komputer lain, salin file itu. Bila ingin memakai database Neon, buat file `.env` di `%APPDATA%\SPJ Fullboard\` berisi `DATABASE_URL=...`; Neon akan dipakai menggantikan penyimpanan lokal.
 
 Berkas terkait: `electron/main.js` (jendela + server), `scripts/prepare-desktop.mjs`, `build/icon.ico`, konfigurasi `build` di `package.json`, `.github/workflows/build-exe.yml`.

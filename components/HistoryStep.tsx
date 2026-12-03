@@ -6,7 +6,7 @@ export function HistoryStep({ x }: { x: Spj }) {
     <section className="card" id="riwayat">
       <StepHeading no="04" title="Riwayat cetak" desc="10 pembuatan dokumen terakhir." />
       {x.hist.length === 0 ? (
-        <div className="empty"><strong>Belum ada riwayat</strong><span>{x.dbOn ? 'Riwayat muncul setelah Anda mengunduh dokumen SPJ.' : 'Riwayat membutuhkan database (opsional) dan belum terhubung.'}</span></div>
+        <div className="empty"><strong>Belum ada riwayat</strong><span>{x.dbOn ? 'Riwayat muncul setelah Anda mengunduh dokumen SPJ.' : 'Riwayat membutuhkan penyimpanan (database, atau versi desktop) dan belum tersedia.'}</span></div>
       ) : (
         <div className="tbl"><table>
           <thead><tr><th>Waktu</th><th>File</th><th className="r">Kanwil</th><th className="r">Pusat</th><th className="r">Total</th></tr></thead>

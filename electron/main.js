@@ -31,7 +31,7 @@ function freePort() {
   });
 }
 
-/** Baca file .env sederhana (KEY=VALUE) dari folder data pengguna. Opsional: dipakai untuk DATABASE_URL. */
+/** Baca file .env sederhana (KEY=VALUE) dari folder data pengguna. Opsional: dipakai untuk DATABASE_URL (bila diisi, Neon dipakai menggantikan penyimpanan lokal). */
 function userEnv() {
   const file = path.join(app.getPath('userData'), '.env');
   const out = {};
@@ -67,7 +67,7 @@ async function startServer() {
   const port = await freePort();
   serverProc = spawn(process.execPath, [entry], {
     cwd: path.dirname(entry),
-    env: { ...process.env, ...userEnv(), ELECTRON_RUN_AS_NODE: '1', NODE_ENV: 'production', PORT: String(port), HOSTNAME: '127.0.0.1' },
+    env: { ...process.env, SPJ_DATA_DIR: path.join(app.getPath('userData'), 'data'), ...userEnv(), ELECTRON_RUN_AS_NODE: '1', NODE_ENV: 'production', PORT: String(port), HOSTNAME: '127.0.0.1' },
     stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
   });
   const logFile = path.join(app.getPath('userData'), 'server.log');
