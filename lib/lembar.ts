@@ -35,6 +35,7 @@ export function buildNominatif(rows: Rec[], s: Settings): Document {
   const sum = (a: number, b: number) => W.slice(a, b).reduce((x, y) => x + y, 0);
   const c = AlignmentType.CENTER, r = AlignmentType.RIGHT;
   const H = { bold: true, shade: true, align: c } as const;
+  const ROW_MIN = 430;
   const nom = (n: number) => (n > 0 ? rp(n) : '-'); // nominal 0 ditulis "-"
 
   const head = [
@@ -55,7 +56,8 @@ export function buildNominatif(rows: Rec[], s: Settings): Document {
   const body = rows.map((x, i) => {
     KEEP = i >= rows.length - 3;
     const a = amounts(x); tUh += a.uh; tTr += a.tr;
-    return new TableRow({ cantSplit: true, children: [
+    // Tinggi minimum dua baris teks: baris berisi nama/jabatan pendek dan panjang tampil sama tinggi
+    return new TableRow({ cantSplit: true, height: { value: ROW_MIN, rule: HeightRule.ATLEAST }, children: [
       cell(String(i + 1), W[0], { align: c }), cell(x.nama, W[1]), cell(x.nip || '-', W[2]), cell(gol(x.pangkat), W[3], { align: c }),
       cell(x.jabatan, W[4]), cell(s.lokasi.replace(/,\s*/g, ' - '), W[5]),
       cell(`${x.hari} Hari`, W[6], { align: c }),
